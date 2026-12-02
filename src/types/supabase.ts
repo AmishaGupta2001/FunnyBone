@@ -372,6 +372,7 @@ export type Database = {
       captions: {
         Row: {
           caption_request_id: number | null
+          category: string | null
           content: string | null
           created_by_user_id: string
           created_datetime_utc: string
@@ -388,6 +389,7 @@ export type Database = {
         }
         Insert: {
           caption_request_id?: number | null
+          category?: string | null
           content?: string | null
           created_by_user_id?: string
           created_datetime_utc?: string
@@ -404,6 +406,7 @@ export type Database = {
         }
         Update: {
           caption_request_id?: number | null
+          category?: string | null
           content?: string | null
           created_by_user_id?: string
           created_datetime_utc?: string

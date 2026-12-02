@@ -12,5 +12,6 @@ export {
 export { fetchPopularCaptionsByImageIdAction } from './fetch-popular-captions-by-image-id-action'
 export { toggleCaptionVoteAction } from './toggle-caption-vote-action'
 export { fetchUserCaptionVotesAction } from './fetch-user-caption-votes-action'
+export { updateCaptionCategoryAction } from './update-caption-category-action'
 
 export { fetchLikedCaptionsAction } from './fetch-liked-captions-action'
