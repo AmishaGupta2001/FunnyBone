@@ -89,7 +89,7 @@ export default async function RootLayout({
           storageKey="crackd-theme"
         >
           <ThemeFavicon />
-          <WelcomeDialog />
+          <WelcomeDialog isAuthenticated={Boolean(user && !user.is_anonymous)} />
           <main className="min-h-screen flex flex-col items-center">
             <div className="w-full flex flex-col gap-4">
               <nav className="w-full flex justify-center border-b border-b-foreground/10 h-24">

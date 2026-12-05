@@ -2,6 +2,12 @@
 
 import { useEffect, useState } from 'react'
 import { usePathname } from 'next/navigation'
+import {
+  ABOUT_DISMISSED_EVENT,
+  canStartOnboarding,
+  startOnboarding,
+  suppressOnboardingForVisit,
+} from '@/components/onboarding-lifecycle'
 import { Sparkles, Users, Zap } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import {
@@ -9,24 +15,23 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog'
 
-export const ABOUT_DISMISSED_EVENT = 'funnybone:about-dismissed'
-
-export function WelcomeDialog() {
+export function WelcomeDialog({ isAuthenticated }: { isAuthenticated: boolean }) {
   const pathname = usePathname()
   const [open, setOpen] = useState(false)
 
   useEffect(() => {
+    if (isAuthenticated) {
+      suppressOnboardingForVisit()
+      return
+    }
     if (pathname !== '/') return
-    // Keep this flag in memory so auth updates and client-side route changes
-    // cannot reopen onboarding. A full page refresh starts a new visit.
-    const visitWindow = window as Window & { __funnybone_about_shown_this_visit?: boolean }
-    if (visitWindow.__funnybone_about_shown_this_visit) return
-    visitWindow.__funnybone_about_shown_this_visit = true
+    if (!canStartOnboarding()) return
+    if (!startOnboarding()) return
     const frame = window.requestAnimationFrame(() => {
       setOpen(true)
     })
     return () => window.cancelAnimationFrame(frame)
-  }, [pathname])
+  }, [isAuthenticated, pathname])
 
   const dismiss = (nextOpen: boolean) => {
     if (!nextOpen && open) {

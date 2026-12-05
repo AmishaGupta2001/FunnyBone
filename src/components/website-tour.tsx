@@ -2,9 +2,11 @@
 
 import { useCallback, useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { ABOUT_DISMISSED_EVENT } from '@/components/welcome-dialog'
-
-const DONT_SHOW_KEY = 'funnybone-tour-disabled-v1'
+import {
+  ABOUT_DISMISSED_EVENT,
+  finishOnboarding,
+  TOUR_DISABLED_KEY,
+} from '@/components/onboarding-lifecycle'
 
 type Step = { selector: string; title: string; body: string }
 
@@ -48,7 +50,7 @@ export function WebsiteTour() {
   useEffect(() => {
     const start = () => {
       let disabled = false
-      try { disabled = window.localStorage.getItem(DONT_SHOW_KEY) === 'true' } catch {}
+      try { disabled = window.localStorage.getItem(TOUR_DISABLED_KEY) === 'true' } catch {}
       if (!disabled) window.setTimeout(() => setStepIndex(0), 900)
     }
     window.addEventListener(ABOUT_DISMISSED_EVENT, start)
@@ -90,10 +92,11 @@ export function WebsiteTour() {
 
   const finish = useCallback(() => {
     setStepIndex(null)
+    finishOnboarding()
   }, [])
 
   const disableFutureTours = useCallback(() => {
-    try { window.localStorage.setItem(DONT_SHOW_KEY, 'true') } catch {}
+    try { window.localStorage.setItem(TOUR_DISABLED_KEY, 'true') } catch {}
     finish()
   }, [finish])
 
