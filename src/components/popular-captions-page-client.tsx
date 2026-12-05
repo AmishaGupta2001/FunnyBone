@@ -178,7 +178,7 @@ export default function PopularCaptionsPageClient({
       try {
         setIsLoading(true)
 
-        const captions = await fetchPopularCaptionsAction(2000, {
+        const captions = await fetchPopularCaptionsAction(null, {
           sort,
           period,
           type: mediaType,

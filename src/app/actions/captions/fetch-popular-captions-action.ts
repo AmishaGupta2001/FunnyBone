@@ -13,7 +13,7 @@ export type FeedFilters = {
 }
 
 export const fetchPopularCaptionsAction = async (
-  limit = 100,
+  limit: number | null = 100,
   input: FeedFilters | 'year' | 'past30' | 'week' | 'all' = {
     sort: 'trending',
     period: 'all',
@@ -167,5 +167,5 @@ export const fetchPopularCaptionsAction = async (
     )
   }
 
-  return captions.slice(0, limit)
+  return limit === null ? captions : captions.slice(0, limit)
 }
