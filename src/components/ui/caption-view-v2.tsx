@@ -51,7 +51,8 @@ export function CaptionViewV2({
   const { toast } = useToast()
   const imageClasses =
     imageClassName ??
-    'w-full h-auto max-w-[400px] sm:max-w-[500px] md:max-w-[600px] max-h-[500px] sm:max-h-[600px] md:max-h-[700px] object-contain'
+    'w-full h-auto max-w-[400px] sm:max-w-[500px] md:max-w-[600px] ' +
+      'max-h-[500px] sm:max-h-[600px] md:max-h-[700px] object-contain'
   const containerClasses =
     containerClassName ?? 'w-full flex items-center justify-center mb-8 mt-12'
   const isAutoTone = tone === 'auto'
@@ -60,6 +61,13 @@ export function CaptionViewV2({
   const dividerClass = isAutoTone ? 'bg-foreground/20' : 'bg-white/20'
   const captionTextClass = isAutoTone ? 'text-foreground' : 'text-white'
   const inactiveDotClass = isAutoTone ? 'bg-muted-foreground' : 'bg-gray-500'
+  // Keep the compact progress strip useful for very large image collections:
+  // show a moving window that always contains the selected slide.
+  const indicatorStart = Math.max(
+    0,
+    Math.min(currentIndex - 4, totalCount - Math.min(totalCount, 9))
+  )
+  const indicatorEnd = Math.min(totalCount, indicatorStart + 9)
 
   // Update isSaved when saved prop changes
   useEffect(() => {
@@ -134,15 +142,19 @@ export function CaptionViewV2({
         {/* Display Bar (Dots) */}
         {totalCount > 1 && (
           <div className="flex items-center justify-center gap-1 mb-6">
-            {Array.from({ length: totalCount }, (_, index) => (
+            {Array.from({ length: indicatorEnd - indicatorStart }, (_, offset) => {
+              const index = indicatorStart + offset
+              return (
               <div
                 key={index}
-                className={`w-${totalCount <= 10 ? 8 : totalCount <= 20 ? 4 : 2} 
-                    h-1 rounded-full transition-colors duration-200 ${
+                className={`h-1 rounded-full transition-colors duration-200 ${
+                      totalCount <= 10 ? 'w-8' : totalCount <= 20 ? 'w-4' : 'w-2'
+                    } ${
                       index === currentIndex ? 'bg-primary' : inactiveDotClass
                     }`}
               />
-            ))}
+              )
+            })}
           </div>
         )}
 
@@ -200,7 +212,8 @@ export function CaptionViewV2({
 
         {/* Caption text */}
         <p
-          className={`text-center ${captionTextClass} text-base sm:text-lg leading-relaxed px-4 sm:px-6`}
+          className={`text-center ${captionTextClass} text-base sm:text-lg leading-relaxed
+            px-4 sm:px-6`}
         >
           {content}
         </p>

@@ -40,7 +40,7 @@ export const fetchPopularCaptionsAction = async (
     .eq('images.is_public', true)
     .eq('is_public', true)
     .order('created_datetime_utc', { ascending: false })
-    .limit(2000)
+    .order('id', { ascending: false })
 
   if (filters.period !== 'all') {
     const since = new Date()
@@ -54,10 +54,18 @@ export const fetchPopularCaptionsAction = async (
   if (filters.search.trim())
     query = query.ilike('content', `%${filters.search.trim().replace(/[,%()]/g, ' ')}%`)
 
-  const { data, error } = await query
-  if (error) {
-    console.error('Error fetching feed captions:', error)
-    throw new Error('Failed to fetch captions')
+  // Page through the full filtered feed so older posts remain eligible for
+  // Trending even when the table contains more rows than PostgREST's row cap.
+  const rows: unknown[] = []
+  const captionPageSize = 1000
+  for (let start = 0; ; start += captionPageSize) {
+    const { data: page, error } = await query.range(start, start + captionPageSize - 1)
+    if (error) {
+      console.error('Error fetching feed captions:', error)
+      throw new Error('Failed to fetch captions')
+    }
+    rows.push(...(page ?? []))
+    if (!page || page.length < captionPageSize) break
   }
 
   type Row = {
@@ -70,7 +78,7 @@ export const fetchPopularCaptionsAction = async (
     created_datetime_utc: string
     images?: { url?: string | null; is_common_use?: boolean | null } | null
   }
-  let captions = ((data ?? []) as Row[]).map((c) => ({
+  let captions = (rows as Row[]).map((c) => ({
     id: c.id,
     content: c.content ?? '',
     image_id: c.image_id ?? '',
@@ -89,25 +97,75 @@ export const fetchPopularCaptionsAction = async (
     )
 
   if (filters.sort === 'trending') {
-    const from = new Date(Date.now() - 7 * 86400000).toISOString()
-    const { data: votes, error: voteError } = await supabase
-      .from('caption_votes')
-      .select('caption_id, vote_value, created_datetime_utc')
-      .gte('created_datetime_utc', from)
-    if (voteError) throw new Error('Failed to calculate trending captions')
-    const engagement = new Map<string, number>()
-    for (const v of votes ?? [])
-      engagement.set(
-        v.caption_id,
-        (engagement.get(v.caption_id) ?? 0) + (v.vote_value === 1 ? 1 : 0.25)
+    // like_count is maintained by the database trigger and represents the
+    // lifetime vote total. Recent votes add a decaying boost or penalty.
+    // Fetch in pages so Supabase's default row cap cannot silently truncate
+    // engagement data (and produce different rankings for different sessions).
+    const now = Date.now()
+    const from = new Date(now - 7 * 86400000).toISOString()
+    const votes: { caption_id: string; vote_value: number; created_datetime_utc: string }[] = []
+    const pageSize = 1000
+    let canReadRecentVotes = true
+    for (let start = 0; ; start += pageSize) {
+      const { data: page, error: voteError } = await supabase
+        .from('caption_votes')
+        .select('caption_id, vote_value, created_datetime_utc')
+        .gte('created_datetime_utc', from)
+        .order('created_datetime_utc', { ascending: true })
+        .range(start, start + pageSize - 1)
+      // Lifetime like_count remains usable if RLS hides vote rows from this
+      // session. In that case Trending falls back to lifetime ranking.
+      if (voteError) {
+        console.warn('Recent votes unavailable for Trending; using lifetime scores:', voteError)
+        canReadRecentVotes = false
+        break
+      }
+      votes.push(...(page ?? []))
+      if (!page || page.length < pageSize) break
+    }
+
+    const recentPositiveScores = new Map<string, number>()
+    const recentNegativeScores = new Map<string, number>()
+    for (const vote of canReadRecentVotes ? votes : []) {
+      const ageDays = Math.max(0, (now - Date.parse(vote.created_datetime_utc)) / 86400000)
+      // A three day half-life gives recent activity a boost without making
+      // inactivity a reason to remove a historically popular caption.
+      const weight = Math.pow(0.5, ageDays / 3)
+      if (vote.vote_value === 1)
+        recentPositiveScores.set(
+          vote.caption_id,
+          (recentPositiveScores.get(vote.caption_id) ?? 0) + weight
+        )
+      else if (vote.vote_value === -1)
+        recentNegativeScores.set(
+          vote.caption_id,
+          (recentNegativeScores.get(vote.caption_id) ?? 0) + weight
+        )
+    }
+    const scores = new Map(captions.map((caption) => [
+      caption.id,
+      // like_count is the lifetime net (positive minus negative votes).
+      // Recent downvotes have a small penalty floor for low scoring posts and
+      // can reduce positive lifetime scores by at most 50%, so they cannot
+      // erase historical popularity.
+      caption.like_count +
+        (recentPositiveScores.get(caption.id) ?? 0) -
+        Math.min(
+          recentNegativeScores.get(caption.id) ?? 0,
+          Math.max(0.5, Math.max(0, caption.like_count) * 0.5)
+        ),
+    ]))
+    captions = captions.sort((a, b) =>
+        (scores.get(b.id) ?? 0) - (scores.get(a.id) ?? 0) ||
+        Date.parse(b.created_at) - Date.parse(a.created_at) ||
+        a.id.localeCompare(b.id)
       )
-    captions.sort(
-      (a, b) =>
-        (engagement.get(b.id) ?? 0) / (1 + (Date.now() - Date.parse(b.created_at)) / 86400000) -
-        (engagement.get(a.id) ?? 0) / (1 + (Date.now() - Date.parse(a.created_at)) / 86400000)
+  } else {
+    // Latest is strictly creation time; tie breaking only stabilizes equal timestamps.
+    captions.sort((a, b) =>
+      Date.parse(b.created_at) - Date.parse(a.created_at) || a.id.localeCompare(b.id)
     )
-  } else if (filters.sort === 'newest')
-    captions.sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at))
+  }
 
   return captions.slice(0, limit)
 }
