@@ -428,7 +428,7 @@ export default function PopularCaptionsPageClient({
 
   return (
     <>
-      <WebsiteTour userId={isAuthenticated ? currentUserId : null} />
+      <WebsiteTour />
       <div className="container mx-auto px-1 py-3 sm:px-3 sm:py-6">
         <div className="mx-auto mb-7 w-full max-w-7xl px-4">
           <div

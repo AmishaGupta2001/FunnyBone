@@ -1,7 +1,6 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { Sparkles, Users, Zap } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -10,7 +9,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog'
 
-const DISMISSED_KEY = 'funnybone-welcome-dismissed-v1'
+export const ABOUT_DISMISSED_EVENT = 'funnybone:about-dismissed'
 
 export function WelcomeDialog() {
   const pathname = usePathname()
@@ -19,18 +18,14 @@ export function WelcomeDialog() {
   useEffect(() => {
     if (pathname !== '/') return
     const frame = window.requestAnimationFrame(() => {
-      try {
-        if (!window.localStorage.getItem(DISMISSED_KEY)) setOpen(true)
-      } catch {
-        setOpen(true)
-      }
+      setOpen(true)
     })
     return () => window.cancelAnimationFrame(frame)
   }, [pathname])
 
   const dismiss = (nextOpen: boolean) => {
-    if (!nextOpen) {
-      try { window.localStorage.setItem(DISMISSED_KEY, 'true') } catch {}
+    if (!nextOpen && open) {
+      window.dispatchEvent(new Event(ABOUT_DISMISSED_EVENT))
     }
     setOpen(nextOpen)
   }
@@ -74,8 +69,8 @@ export function WelcomeDialog() {
           ))}
         </div>
         <DialogFooter className="flex-col gap-2 sm:flex-col sm:space-x-0">
-          <Button asChild className="w-full rounded-xl" onClick={() => dismiss(false)}>
-            <Link href="/new">Create your first meme</Link>
+          <Button className="w-full rounded-xl" onClick={() => dismiss(false)}>
+            Start the walkthrough
           </Button>
           <Button variant="ghost" className="w-full rounded-xl" onClick={() => dismiss(false)}>
             Take me to the feed

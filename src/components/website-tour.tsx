@@ -2,6 +2,9 @@
 
 import { useCallback, useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
+import { ABOUT_DISMISSED_EVENT } from '@/components/welcome-dialog'
+
+const DONT_SHOW_KEY = 'funnybone-tour-disabled-v1'
 
 type Step = { selector: string; title: string; body: string }
 
@@ -38,18 +41,19 @@ const steps: Step[] = [
   },
 ]
 
-export function WebsiteTour({ userId }: { userId: string | null }) {
+export function WebsiteTour() {
   const [stepIndex, setStepIndex] = useState<number | null>(null)
   const [targetRect, setTargetRect] = useState<DOMRect | null>(null)
 
   useEffect(() => {
-    if (!userId) return
-    // The feed is the natural landing page; delay slightly so initial content settles.
-    const timer = window.setTimeout(() => {
-      if (!localStorage.getItem(`funnybone-tour:${userId}`)) setStepIndex(0)
-    }, 900)
-    return () => window.clearTimeout(timer)
-  }, [userId])
+    const start = () => {
+      let disabled = false
+      try { disabled = window.localStorage.getItem(DONT_SHOW_KEY) === 'true' } catch {}
+      if (!disabled) window.setTimeout(() => setStepIndex(0), 900)
+    }
+    window.addEventListener(ABOUT_DISMISSED_EVENT, start)
+    return () => window.removeEventListener(ABOUT_DISMISSED_EVENT, start)
+  }, [])
 
   const step = stepIndex === null ? null : steps[stepIndex]
 
@@ -85,9 +89,13 @@ export function WebsiteTour({ userId }: { userId: string | null }) {
   }, [step, updateTarget])
 
   const finish = useCallback(() => {
-    if (userId) localStorage.setItem(`funnybone-tour:${userId}`, 'done')
     setStepIndex(null)
-  }, [userId])
+  }, [])
+
+  const disableFutureTours = useCallback(() => {
+    try { window.localStorage.setItem(DONT_SHOW_KEY, 'true') } catch {}
+    finish()
+  }, [finish])
 
   const next = useCallback(() => {
     if (stepIndex === null) return
@@ -144,12 +152,14 @@ export function WebsiteTour({ userId }: { userId: string | null }) {
           <span className="text-xs font-bold uppercase tracking-wider text-primary">
             {stepIndex! + 1} of {steps.length}
           </span>
-          <button
-            onClick={finish}
-            className="text-xs font-medium text-muted-foreground hover:text-foreground"
-          >
-            Skip tour
-          </button>
+          <div className="flex flex-col items-end gap-1">
+            <button onClick={finish} className="text-xs font-semibold text-foreground underline underline-offset-2">
+              Skip
+            </button>
+            <button onClick={disableFutureTours} className="text-xs font-medium text-muted-foreground underline underline-offset-2 hover:text-foreground">
+              Don&apos;t show me again
+            </button>
+          </div>
         </div>
         <h2 className="text-lg font-bold">{step.title}</h2>
         <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{step.body}</p>
