@@ -87,6 +87,9 @@ async function getAuthContext(signal?: AbortSignal): Promise<AuthContext> {
   }
 
   assertNonAnonymousToken(accessToken)
+  if (decodeJwtPayload(accessToken)?.sub !== userId) {
+    throw new Error('The session token does not match the signed-in user.')
+  }
 
   return { accessToken, userId }
 }
@@ -95,24 +98,33 @@ async function makeRequest<T>(
   endpoint: string,
   method: 'GET' | 'POST' = 'POST',
   body?: Record<string, unknown>,
-  accessToken?: string,
+  authContext?: AuthContext,
   signal?: AbortSignal
 ): Promise<T> {
   const requestSignal = signal
     ? AbortSignal.any([signal, AbortSignal.timeout(30_000)]) : AbortSignal.timeout(30_000)
-  const { accessToken: token } = accessToken
-    ? { accessToken } : await getAuthContext(requestSignal)
+  let auth = authContext ?? await getAuthContext(requestSignal)
+  assertNonAnonymousToken(auth.accessToken)
 
-  assertNonAnonymousToken(token)
-
-  const baseUrl = process.env.NEXT_PUBLIC_API_BASE_URL
-  if (!baseUrl) {
-    throw new Error('API base URL is not defined.')
+  const configuredBaseUrl = process.env.NEXT_PUBLIC_API_BASE_URL?.trim()
+  if (!configuredBaseUrl) {
+    throw new Error(
+      'Caption API is not configured. Set NEXT_PUBLIC_API_BASE_URL for this deployment.'
+    )
   }
 
-  const url = `${baseUrl}${endpoint}`
+  let baseUrl: URL
+  try {
+    baseUrl = new URL(configuredBaseUrl)
+  } catch {
+    throw new Error('NEXT_PUBLIC_API_BASE_URL must be an absolute HTTP or HTTPS URL.')
+  }
+  if (!['http:', 'https:'].includes(baseUrl.protocol)) {
+    throw new Error('NEXT_PUBLIC_API_BASE_URL must be an absolute HTTP or HTTPS URL.')
+  }
+  const url = new URL(endpoint.replace(/^\/+/, ''), `${baseUrl.toString().replace(/\/+$/, '')}/`)
 
-  const response = await fetch(url, {
+  const send = (token: string) => fetch(url, {
     method,
     signal: requestSignal,
     headers: {
@@ -122,10 +134,29 @@ async function makeRequest<T>(
     body: body ? JSON.stringify(body) : undefined,
   })
 
+  let response = await send(auth.accessToken)
+  if (response.status === 401) {
+    await response.body?.cancel()
+    const refreshedAuth = await getAuthContext(requestSignal)
+    if (refreshedAuth.userId !== auth.userId) {
+      throw new Error('Your account changed. Please try again.')
+    }
+    auth = refreshedAuth
+    response = await send(auth.accessToken)
+  }
+
   if (!response.ok) {
-    const errorText = await response.text()
-    console.error(`API Error (${endpoint}):`, errorText)
-    throw new Error(`API request failed: ${response.status} ${response.statusText}`)
+    await response.body?.cancel()
+    if (response.status === 401) {
+      throw new Error(
+        'The caption service could not validate your session. Please sign in again. '
+        + 'If this continues, contact support.'
+      )
+    }
+    if (response.status === 403) {
+      throw new Error('Your account is not authorized to use the caption API.')
+    }
+    throw new Error(`Caption API request failed (${response.status}).`)
   }
 
   return response.json()
@@ -145,11 +176,11 @@ export async function uploadImageFromUrl(
   isCommonUse: boolean = false,
   signal?: AbortSignal
 ): Promise<string> {
-  const { accessToken, userId } = await getAuthContext(
+  const auth = await getAuthContext(
     signal ? AbortSignal.any([signal, AbortSignal.timeout(30_000)]) : AbortSignal.timeout(30_000)
   )
 
-  if (!userId) {
+  if (!auth.userId) {
     throw new Error('User not found.')
   }
 
@@ -159,7 +190,7 @@ export async function uploadImageFromUrl(
     '/pipeline/upload-image-from-url',
     'POST',
     body,
-    accessToken,
+    auth,
     signal
   )
 
@@ -174,8 +205,12 @@ export async function generateCaptions(
   imageId: string,
   options: CaptionGenerationOptions = {}
 ): Promise<Caption[]> {
-  const apiUrl = process.env.NEXT_PUBLIC_API_BASE_URL
-  if (!apiUrl) throw new Error('API base URL is not defined.')
+  const apiUrl = process.env.NEXT_PUBLIC_API_BASE_URL?.trim()
+  if (!apiUrl) {
+    throw new Error(
+      'Caption API is not configured. Set NEXT_PUBLIC_API_BASE_URL for this deployment.'
+    )
+  }
 
   return runCaptionJob(imageId, {
     ...options,

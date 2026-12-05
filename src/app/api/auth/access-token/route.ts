@@ -27,40 +27,68 @@ function decodeJwtPayload(token: string): TokenPayload | null {
 export async function GET() {
   const supabase = await createClient()
 
+  // getUser validates the cookie session and refreshes an expired access token.
+  // Server clients disable background refresh, so getSession alone can return a
+  // stale token that the caption API will reject.
+  const {
+    data: { user },
+    error: userError,
+  } = await supabase.auth.getUser()
+
+  if (userError || !user) {
+    return NextResponse.json({ error: 'Not authenticated' }, {
+      status: 401,
+      headers: { 'Cache-Control': 'no-store' },
+    })
+  }
+
   const {
     data: { session },
     error,
   } = await supabase.auth.getSession()
 
   if (error) {
-    console.error('Error fetching Supabase session:', error)
-    return NextResponse.json({ error: 'Failed to fetch session' }, { status: 500 })
+    return NextResponse.json({ error: 'Unable to read the current session' }, {
+      status: 500,
+      headers: { 'Cache-Control': 'no-store' },
+    })
   }
 
-  if (!session) {
-    return NextResponse.json({ error: 'Not authenticated' }, { status: 401 })
+  if (!session || session.user.id !== user.id) {
+    return NextResponse.json({ error: 'Not authenticated' }, {
+      status: 401,
+      headers: { 'Cache-Control': 'no-store' },
+    })
   }
 
-  const user = session.user
   const isAnonymous = user?.is_anonymous || user?.app_metadata?.provider === 'anonymous'
   const payload = decodeJwtPayload(session.access_token)
   const hasuraClaims = payload?.['https://hasura.io/jwt/claims']
   const role = payload?.role ?? hasuraClaims?.['x-hasura-role']
 
   if (session.access_token === process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY) {
-    return NextResponse.json({ error: 'Anon key not allowed' }, { status: 403 })
+    return NextResponse.json({ error: 'User session required' }, {
+      status: 403,
+      headers: { 'Cache-Control': 'no-store' },
+    })
   }
 
   if (role === 'anon') {
-    return NextResponse.json({ error: 'Anonymous role not allowed' }, { status: 403 })
+    return NextResponse.json({ error: 'User session required' }, {
+      status: 403,
+      headers: { 'Cache-Control': 'no-store' },
+    })
   }
 
   if (isAnonymous) {
-    return NextResponse.json({ error: 'Anonymous users not allowed' }, { status: 403 })
+    return NextResponse.json({ error: 'User session required' }, {
+      status: 403,
+      headers: { 'Cache-Control': 'no-store' },
+    })
   }
 
   return NextResponse.json({
     accessToken: session.access_token,
     userId: user.id,
-  })
+  }, { headers: { 'Cache-Control': 'no-store' } })
 }

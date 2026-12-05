@@ -114,7 +114,9 @@ export async function runCaptionJob<T>(imageId: string, options: ClientOptions<T
       if (!response.ok) {
         await response.body?.cancel()
         throw new CaptionJobRequestError(response.status,
-          response.status === 401 ? 'Please sign in again to generate captions.'
+          response.status === 401
+            ? 'The caption service could not validate your session. Please sign in again. '
+              + 'If this continues, contact support.'
             : `Unable to ${method === 'POST' ? 'start' : 'check'} captions (${response.status}).`)
       }
       return response.json()

@@ -39,6 +39,15 @@ generation. That API is a separate service and is not included in this front-end
 archive. Use the course-approved setup for that service if your workflow depends
 on it. A restored Supabase database alone does not provide the caption API.
 
+For a Vercel deployment, add `NEXT_PUBLIC_API_BASE_URL` in the project's
+Settings → Environment Variables. Set it to the caption API service origin,
+without a `/pipeline` path. The existing SST production configuration points to
+`https://api.crackd.ai`; use that origin only if this Vercel app is meant to
+connect to the same production caption service. Enable it for Production and
+Preview, and Development too if using Vercel's remote development environment.
+Local `npm run dev` reads the value from `.env.local`. Redeploy after changing
+Vercel variables because `NEXT_PUBLIC_` values are embedded at build time.
+
 ## Project deadline
 
 The final video is due December 6, 2026, at 11:59 p.m. Eastern Time.
