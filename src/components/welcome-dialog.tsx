@@ -17,6 +17,11 @@ export function WelcomeDialog() {
 
   useEffect(() => {
     if (pathname !== '/') return
+    // Keep this flag in memory so auth updates and client-side route changes
+    // cannot reopen onboarding. A full page refresh starts a new visit.
+    const visitWindow = window as Window & { __funnybone_about_shown_this_visit?: boolean }
+    if (visitWindow.__funnybone_about_shown_this_visit) return
+    visitWindow.__funnybone_about_shown_this_visit = true
     const frame = window.requestAnimationFrame(() => {
       setOpen(true)
     })
@@ -70,10 +75,7 @@ export function WelcomeDialog() {
         </div>
         <DialogFooter className="flex-col gap-2 sm:flex-col sm:space-x-0">
           <Button className="w-full rounded-xl" onClick={() => dismiss(false)}>
-            Start the walkthrough
-          </Button>
-          <Button variant="ghost" className="w-full rounded-xl" onClick={() => dismiss(false)}>
-            Take me to the feed
+            Start the Walkthrough
           </Button>
         </DialogFooter>
       </DialogContent>
