@@ -17,7 +17,6 @@ import { FileUpload } from '@/components/ui/file-upload'
 import LoadingScreen from '@/components/LoadingScreen'
 import { ImageGridSkeleton } from '@/components/ui/image-grid-skeleton'
 import { useToast } from '@/hooks/use-toast'
-import { updateCaptionCategoryAction } from '@/app/actions/captions/update-caption-category-action'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import {
@@ -66,7 +65,6 @@ export function GenerateRoasts({
   const { isLoading } = generation
   const [imageId, setImageId] = useState<string | null>(null)
   const [roasts, setRoasts] = useState<Caption[]>([])
-  const [memeCategory, setMemeCategory] = useState('')
   const [imagePreview, setImagePreview] = useState<string | null>(null)
   const [bookmarkedCaptions, setBookmarkedCaptions] = useState<string[]>([])
   const [userImages, setUserImages] = useState<ImageWithCaptions[]>([])
@@ -288,17 +286,6 @@ export function GenerateRoasts({
         ...operation,
         onPartialFailure: () => { if (operation.isCurrent()) notifyPartialFailure() },
       })
-      if (memeCategory) {
-        try {
-          await updateCaptionCategoryAction(captions.map(caption => caption.id), memeCategory)
-        } catch (error) {
-          console.error('Unable to assign meme category:', error)
-          toast({
-            title: 'Category not saved',
-            description: 'Your captions were created, but the category could not be saved.',
-          })
-        }
-      }
       operation.complete(captions)
       if (!operation.isCurrent()) return
       setRoasts(captions)
@@ -353,17 +340,6 @@ export function GenerateRoasts({
         ...operation,
         onPartialFailure: () => { if (operation.isCurrent()) notifyPartialFailure() },
       })
-      if (memeCategory) {
-        try {
-          await updateCaptionCategoryAction(captions.map(caption => caption.id), memeCategory)
-        } catch (error) {
-          console.error('Unable to assign meme category:', error)
-          toast({
-            title: 'Category not saved',
-            description: 'Your captions were created, but the category could not be saved.',
-          })
-        }
-      }
       operation.complete(captions)
       if (!operation.isCurrent()) return
       setRoasts(captions)
@@ -521,25 +497,6 @@ export function GenerateRoasts({
           <div className="w-full px-0">
             {/* Choose your own section */}
             <div className="space-y-2 sm:space-y-3 md:space-y-4 mb-8 mt-4">
-              <label className="flex items-center gap-3 text-sm text-muted-foreground">
-                Meme category
-                <select
-                  value={memeCategory}
-                  onChange={(event) => setMemeCategory(event.target.value)}
-                  className="rounded-lg border border-foreground/15 bg-background px-3 py-2
-                    text-foreground"
-                >
-                  <option value="">Skip for now</option>
-                  {[
-                    'College & University', 'Relationships', 'Work & Career', 'Pop Culture',
-                    'Everyday Life', 'Sarcasm', 'Dark Humor', 'Food', 'Travel',
-                  ].map((value) => (
-                    <option key={value} value={value}>
-                      {value}
-                    </option>
-                  ))}
-                </select>
-              </label>
               <div className="space-y-3 sm:space-y-4 md:space-y-5">
                 <div className="flex items-center gap-1 sm:gap-2 md:gap-3">
                   <Button
