@@ -60,14 +60,10 @@ export function CaptionViewV2({
   const iconColorClass = isAutoTone ? 'text-foreground' : 'text-white'
   const dividerClass = isAutoTone ? 'bg-foreground/20' : 'bg-white/20'
   const captionTextClass = isAutoTone ? 'text-foreground' : 'text-white'
-  const inactiveDotClass = isAutoTone ? 'bg-muted-foreground' : 'bg-gray-500'
-  // Keep the compact progress strip useful for very large image collections:
-  // show a moving window that always contains the selected slide.
-  const indicatorStart = Math.max(
-    0,
-    Math.min(currentIndex - 4, totalCount - Math.min(totalCount, 9))
-  )
-  const indicatorEnd = Math.min(totalCount, indicatorStart + 9)
+  const progressTrackClass = isAutoTone ? 'bg-muted-foreground/30' : 'bg-gray-500/50'
+  const safeTotalCount = Math.max(totalCount, 0)
+  const safeCurrentIndex = Math.min(Math.max(currentIndex, 0), safeTotalCount - 1)
+  const progress = safeTotalCount > 0 ? ((safeCurrentIndex + 1) / safeTotalCount) * 100 : 0
 
   // Update isSaved when saved prop changes
   useEffect(() => {
@@ -139,22 +135,25 @@ export function CaptionViewV2({
   return (
     <div className={containerClasses}>
       <div className="flex flex-col items-center w-full">
-        {/* Display Bar (Dots) */}
+        {/* Slideshow progress */}
         {totalCount > 1 && (
-          <div className="flex items-center justify-center gap-1 mb-6">
-            {Array.from({ length: indicatorEnd - indicatorStart }, (_, offset) => {
-              const index = indicatorStart + offset
-              return (
+          <div className={`w-full max-w-xs px-4 mb-6 ${captionTextClass}`}>
+            <div className="mb-2 text-center text-sm tabular-nums">
+              {safeCurrentIndex + 1} / {safeTotalCount}
+            </div>
+            <div
+              className={`h-1 w-full overflow-hidden rounded-full ${progressTrackClass}`}
+              role="progressbar"
+              aria-label="Slideshow progress"
+              aria-valuemin={0}
+              aria-valuemax={safeTotalCount}
+              aria-valuenow={safeCurrentIndex + 1}
+            >
               <div
-                key={index}
-                className={`h-1 rounded-full transition-colors duration-200 ${
-                      totalCount <= 10 ? 'w-8' : totalCount <= 20 ? 'w-4' : 'w-2'
-                    } ${
-                      index === currentIndex ? 'bg-primary' : inactiveDotClass
-                    }`}
+                className="h-full rounded-full bg-primary transition-[width] duration-200"
+                style={{ width: `${progress}%` }}
               />
-              )
-            })}
+            </div>
           </div>
         )}
 
