@@ -10,11 +10,9 @@ import { Heart } from 'lucide-react'
 import ShareModal from '@/components/share-modal'
 import { FavoritesGridSkeleton } from '@/components/ui/image-grid-skeleton'
 import { CaptionModal } from '@/components/ui/caption-modal'
-import { BookmarkButton } from '@/components/ui/bookmark-button'
 import { buildCaptionShareUrl } from '@/utils/site-url'
 import { BrandImage } from '@/components/brand-image'
 import { Input } from '@/components/ui/input'
-import { ChevronUp, ChevronDown } from 'lucide-react'
 
 const THUMBNAIL_SIZES = [320, 480, 640, 750, 828, 1080, 1200, 1920, 2048, 3840] as const
 
@@ -287,8 +285,10 @@ export default function LikedCaptionsPage() {
                     onClick={() => handleImageClick(index)}
                   >
                     <div
-                      className="relative bg-[#1a1a1a] rounded-lg overflow-hidden shadow-lg
-                                 hover:shadow-xl transition-all duration-300 flex flex-col
+                      className="relative bg-card text-card-foreground rounded-2xl overflow-hidden
+                                 border border-border/70 shadow-sm hover:shadow-xl
+                                 hover:-translate-y-0.5
+                                 transition-all duration-300 flex flex-col
                                  w-full sm:max-w-[350px] sm:mx-auto h-full"
                     >
                       <div className="p-3 flex justify-between items-center flex-shrink-0">
@@ -299,7 +299,7 @@ export default function LikedCaptionsPage() {
                       </div>
 
                       <div className="px-3 pb-3 flex-shrink-0">
-                        <p className="text-white text-base leading-relaxed font-medium line-clamp-3">
+                        <p className="text-foreground text-base leading-7 font-medium line-clamp-3">
                           {caption.content}
                         </p>
                       </div>
@@ -311,16 +311,18 @@ export default function LikedCaptionsPage() {
                             srcSet={srcSet}
                             sizes="(max-width: 640px) 320px, (max-width: 768px) 320px, 320px"
                             alt={`Caption Image ${caption.id}`}
-                            className="absolute inset-0 w-full h-full object-contain sm:object-cover rounded"
+                            className="absolute inset-0 h-full w-full rounded object-contain
+                              sm:object-cover"
                             loading="lazy"
                           />
                         </div>
                       </div>
 
-                      <div className="p-3 bg-[#1a1a1a] border-t border-white/10 flex-shrink-0">
+                      <div className="p-3 bg-muted/40 border-t border-border flex-shrink-0">
                         <div className="flex items-center justify-between">
                           <div
-                            className="p-2 hover:bg-white/10 rounded transition-colors
+                            className="p-2 text-foreground hover:bg-accent rounded-lg
+                                       transition-colors
                                        flex items-center justify-center"
                             onClick={(e) => e.stopPropagation()}
                           >
@@ -333,7 +335,8 @@ export default function LikedCaptionsPage() {
                             </button>
                           </div>
                           <div
-                            className="p-2 hover:bg-white/10 rounded transition-colors
+                            className="p-2 text-foreground hover:bg-accent rounded-lg
+                                       transition-colors
                                        flex items-center justify-center"
                             onClick={(e) => e.stopPropagation()}
                           >

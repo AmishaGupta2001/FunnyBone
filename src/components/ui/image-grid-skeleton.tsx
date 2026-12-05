@@ -100,34 +100,35 @@ export function FavoritesGridSkeleton({ count = 8 }: { count?: number }) {
       {Array.from({ length: count }).map((_, index) => (
         <div
           key={index}
-          className="relative bg-[#1a1a1a] rounded-lg overflow-hidden shadow-lg
+          className="relative bg-card text-card-foreground rounded-2xl overflow-hidden
+                     border border-border shadow-lg
                      w-full sm:max-w-[350px] sm:mx-auto h-full"
         >
           {/* Header */}
           <div className="p-3 flex justify-between items-center">
             <div className="flex items-center gap-2">
-              <div className="w-6 h-6 bg-gray-600/60 rounded-full animate-skeleton" />
-              <div className="h-3 w-16 bg-gray-600/60 rounded animate-skeleton" />
+              <div className="w-6 h-6 bg-muted rounded-full animate-skeleton" />
+              <div className="h-3 w-16 bg-muted rounded animate-skeleton" />
             </div>
           </div>
 
           {/* Caption Text */}
           <div className="px-3 pb-3 space-y-2">
-            <div className="h-4 bg-gray-600/60 rounded w-11/12 animate-skeleton" />
-            <div className="h-4 bg-gray-600/60 rounded w-9/12 animate-skeleton" />
-            <div className="h-4 bg-gray-600/60 rounded w-7/12 animate-skeleton" />
+            <div className="h-4 bg-muted rounded w-11/12 animate-skeleton" />
+            <div className="h-4 bg-muted rounded w-9/12 animate-skeleton" />
+            <div className="h-4 bg-muted rounded w-7/12 animate-skeleton" />
           </div>
 
           {/* Main Image */}
           <div className="w-full flex-1 min-h-[320px] px-3 pb-3">
-            <div className="w-full h-full bg-gray-700/60 rounded animate-skeleton" />
+            <div className="w-full h-full bg-muted rounded animate-skeleton" />
           </div>
 
           {/* Bottom Action Bar */}
-          <div className="p-3 bg-[#1a1a1a] border-t border-white/10">
+          <div className="p-3 bg-muted/40 border-t border-border">
             <div className="flex items-center justify-between">
-              <div className="w-8 h-8 bg-gray-700/60 rounded-full animate-skeleton" />
-              <div className="w-8 h-8 bg-gray-700/60 rounded-full animate-skeleton" />
+              <div className="w-8 h-8 bg-muted rounded-full animate-skeleton" />
+              <div className="w-8 h-8 bg-muted rounded-full animate-skeleton" />
             </div>
           </div>
         </div>
@@ -144,8 +145,8 @@ export function CaptionGridSkeleton({ count = 8 }: { count?: number }) {
         <div
           key={index}
           className="
-            relative bg-white dark:bg-[#1a1a1a] rounded-lg overflow-hidden shadow-md
-            dark:shadow-lg ring-1 ring-gray-200 dark:ring-0 w-full sm:max-w-[320px]
+            relative bg-card text-card-foreground rounded-lg overflow-hidden shadow-md
+            dark:shadow-lg ring-1 ring-border dark:ring-0 w-full sm:max-w-[320px]
             sm:mx-auto flex flex-col
           "
         >
@@ -202,10 +203,7 @@ export function CaptionGridSkeleton({ count = 8 }: { count?: number }) {
           </div>
 
           {/* Bottom Action Bar */}
-          <div
-            className="p-3 bg-gray-50 dark:bg-[#1a1a1a] border-t border-gray-200
-                       dark:border-white/10"
-          >
+          <div className="p-3 bg-muted/40 border-t border-border">
             <div className="flex items-center justify-between">
               <div
                 className="w-8 h-8 bg-gray-200 dark:bg-gray-700/60 rounded-full

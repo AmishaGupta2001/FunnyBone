@@ -20,6 +20,8 @@ import { useRouter } from 'next/navigation'
 import { LoginPromptModal } from '@/components/ui/login-prompt-modal'
 import { checkAuthStatusAction } from '@/app/actions/auth/check-auth-status'
 import { ChevronUp, ChevronDown } from 'lucide-react'
+import { LockKeyhole } from 'lucide-react'
+import Link from 'next/link'
 import { buildCaptionShareUrl } from '@/utils/site-url'
 import { BrandImage } from '@/components/brand-image'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
@@ -27,6 +29,7 @@ import { CaptionModal } from '@/components/ui/caption-modal'
 import { BookmarkButton } from '@/components/ui/bookmark-button'
 import { Top100CaptionImage } from '@/components/top-100-caption-image'
 import { updateCaptionCategoryAction } from '@/app/actions/captions/update-caption-category-action'
+import { WebsiteTour } from '@/components/website-tour'
 
 // Functions to load our pregenerated thumbnails
 const THUMBNAIL_SIZES = [320, 480, 640, 750, 828, 1080, 1200, 1920, 2048, 3840] as const
@@ -117,7 +120,7 @@ export default function PopularCaptionsPageClient({
   const [isAuthenticated, setIsAuthenticated] = useState<boolean>(initialIsAuthenticated)
   const [currentUserId, setCurrentUserId] = useState<string | null>(null)
   const [showLoginPrompt, setShowLoginPrompt] = useState(false)
-  const [loginPromptAction, setLoginPromptAction] = useState<"save" | "vote">("save")
+  const [loginPromptAction, setLoginPromptAction] = useState<'save' | 'vote'>('save')
   const [savedCaptions, setSavedCaptions] = useState<string[]>([])
   const isFirstLoad = useRef(true)
 
@@ -240,7 +243,7 @@ export default function PopularCaptionsPageClient({
 
   const handleVote = async (captionId: string, voteValue: 1 | -1) => {
     if (!isAuthenticated) {
-      setLoginPromptAction("vote")
+      setLoginPromptAction('vote')
       setShowLoginPrompt(true)
       return
     }
@@ -313,7 +316,7 @@ export default function PopularCaptionsPageClient({
 
   const handleSlideSave = async (captionId: string) => {
     if (!isAuthenticated) {
-      setLoginPromptAction("save")
+      setLoginPromptAction('save')
       setShowLoginPrompt(true)
       return
     }
@@ -361,8 +364,7 @@ export default function PopularCaptionsPageClient({
       )
       toast({
         title: 'Category not saved',
-        description:
-          error instanceof Error ? error.message : 'Could not update category.',
+        description: error instanceof Error ? error.message : 'Could not update category.',
       })
     }
   }
@@ -425,405 +427,452 @@ export default function PopularCaptionsPageClient({
   const hasMore = visibleCount < popularCaptions.length
 
   return (
-    <div className="container mx-auto px-1 py-1">
-      {/* Mobile-only Get Crackd Box */}
-      <div className="block sm:hidden w-full mb-8">
-        <div
-          className="bg-gray-50 dark:bg-neutral-800 rounded-2xl p-8 flex
-                      flex-col items-center justify-center"
-        >
-          <div className="relative w-24 h-24 mb-4">
-            <BrandImage variant="mark" alt="Crackd Logo" className="w-full h-full" />
-          </div>
-
-          <h2
-            className="text-gray-900 dark:text-white text-4xl font-bold
-                        tracking-tight scale-y-150"
+    <>
+      <WebsiteTour userId={isAuthenticated ? currentUserId : null} />
+      <div className="container mx-auto px-1 py-3 sm:px-3 sm:py-6">
+        <div className="mx-auto mb-7 w-full max-w-7xl px-4">
+          <div
+            className="relative overflow-hidden rounded-3xl border border-primary/20
+          bg-gradient-to-br from-primary/10 via-card to-card p-5 shadow-sm sm:p-8"
           >
-            GET CRACKD
-          </h2>
-        </div>
-      </div>
-
-      <div className="mx-auto mb-6 max-w-7xl space-y-4 px-4">
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex flex-wrap gap-2" role="tablist" aria-label="Feed sort">
-            {(
-              [
-                ['trending', 'Trending'],
-                ['newest', 'Latest'],
-              ] as const
-            ).map(([value, label]) => (
-              <button
-                key={value}
-                type="button"
-                role="tab"
-                aria-selected={sort === value}
-                onClick={() => {
-                  setSort(value)
-                  setVisibleCount(itemsPerPage)
-                }}
-                className={`rounded-full border px-4 py-2 text-sm transition-colors ${
-                  sort === value
-                    ? 'border-primary bg-primary text-white'
-                    : 'border-gray-300 text-gray-700 hover:border-primary hover:text-primary ' +
-                      'dark:border-white/15 dark:text-gray-300 dark:hover:text-white'
-                }`}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
-          <input
-            aria-label="Search captions"
-            value={search}
-            onChange={(e) => {
-              setSearch(e.target.value)
-              setVisibleCount(itemsPerPage)
-            }}
-            placeholder="Search captions…"
-            className="w-full rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm
-              text-gray-900 placeholder:text-gray-500 focus-visible:outline-none
-              focus-visible:ring-2 focus-visible:ring-primary dark:border-white/15
-              dark:bg-black/30 dark:text-white dark:placeholder:text-gray-500 sm:max-w-xs"
-          />
-        </div>
-        <div className="flex flex-wrap items-center gap-3">
-          <label className="text-xs text-gray-400">
-            Time period{' '}
-            <select
-              value={period}
-              onChange={(e) => {
-                setPeriod(e.target.value as FeedFilters['period'])
-                setVisibleCount(itemsPerPage)
-              }}
-              className="ml-2 rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm
-                text-gray-900 focus-visible:outline-none focus-visible:ring-2
-                focus-visible:ring-primary dark:border-white/15 dark:bg-[#171717] dark:text-white"
+            <div
+              className="absolute -right-12 -top-16 h-52 w-52 rounded-full
+            bg-primary/10 blur-3xl"
+            />
+            <div
+              className="relative flex flex-col gap-5 sm:flex-row sm:items-center
+            sm:justify-between"
             >
-              <option value="all">All Time</option>
-              <option value="today">Today</option>
-              <option value="24h">Past 24 Hours</option>
-              <option value="week">This Week</option>
-              <option value="month">This Month</option>
-              <option value="year">This Year</option>
-            </select>
-          </label>
-          <label className="text-xs text-gray-400">
-            Type{' '}
-            <select
-              value={mediaType}
-              onChange={(e) => {
-                setMediaType(e.target.value as FeedFilters['type'])
-                setVisibleCount(itemsPerPage)
-              }}
-              className="ml-2 rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm
-                text-gray-900 focus-visible:outline-none focus-visible:ring-2
-                focus-visible:ring-primary dark:border-white/15 dark:bg-[#171717] dark:text-white"
-            >
-              <option value="all">All</option>
-              <option value="image">Images</option>
-              <option value="gif">GIFs</option>
-            </select>
-          </label>
-          {(period !== 'all' || mediaType !== 'all' || search) && (
-            <button
-              type="button"
-              onClick={() => {
-                setPeriod('all')
-                setMediaType('all')
-                setSearch('')
-                setVisibleCount(itemsPerPage)
-              }}
-              className="text-sm text-primary hover:underline"
-            >
-              Clear filters
-            </button>
-          )}
-        </div>
-      </div>
-
-      {/* Show items per page */}
-      <div className="flex-1 w-full flex flex-col gap-8 p-4 relative">
-        <div className="flex justify-end items-center w-full max-w-7xl mx-auto px-4">
-          <div className="flex items-center gap-4">
-            <span className="text-sm text-muted-foreground">Show</span>
-
-            <div className="relative" ref={dropdownRef}>
-              <button
-                type="button"
-                aria-expanded={isShowDropdownOpen}
-                onClick={() => setIsShowDropdownOpen((open) => !open)}
-                className="flex items-center gap-2 bg-background/30 border border-primary/20
-                           rounded-lg px-3 py-1.5 text-sm text-primary
-                           hover:border-primary/40 transition-colors duration-200"
-              >
-                {itemsPerPage}
-                <IconChevronDown className="w-4 h-4" />
-              </button>
-
-              {isShowDropdownOpen && (
-                <div
-                  className="absolute right-0 mt-2 w-20 bg-background/90 border
-                             border-primary/20 rounded-lg shadow-lg overflow-hidden z-50"
-                >
-                  {[8, 12, 16, 24].map((value) => (
-                    <button
-                      key={value}
-                      type="button"
-                      onClick={() => {
-                        handleItemsPerPageChange(value.toString())
-                        setIsShowDropdownOpen(false)
-                      }}
-                      className="w-full px-3 py-2 text-sm text-primary hover:bg-primary/10
-                                 transition-colors duration-200 text-left"
-                    >
-                      {value}
-                    </button>
-                  ))}
+              <div className="flex items-center gap-4">
+                <div className="hidden h-16 w-16 shrink-0 rounded-2xl bg-primary/10 p-2 sm:block">
+                  <BrandImage variant="mark" alt="FunnyBone" className="h-full w-full" />
                 </div>
-              )}
-            </div>
-
-            <span className="text-sm text-muted-foreground">at a time</span>
-          </div>
-        </div>
-      </div>
-
-      {/* Captions */}
-      {visibleCaptions.length === 0 ? (
-        <p className="text-center text-gray-400 mt-12 text-lg">No captions found.</p>
-      ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
-          {visibleCaptions.map((caption, index) => {
-            // Generate thumbnail URLs.
-            const info = parseImageUrl(caption.image_url)
-            let displayUrl = caption.image_url
-
-            let srcSet: string | undefined
-
-            if (info) {
-              const baseUrl = caption.image_url.split('/').slice(0, 3).join('/')
-
-              const thumbnails = generateThumbnailUrls(
-                baseUrl,
-                info.userId,
-                info.imageId,
-                info.extension
-              )
-
-              displayUrl = thumbnails.gridUrl
-              srcSet = thumbnails.srcSet
-            }
-
-            const shareUrl = buildCaptionShareUrl(caption.id)
-            const currentVote = userVotes[caption.id] ?? null
-            const isUpvoted = currentVote === 1
-            const isDownvoted = currentVote === -1
-
-            return (
-              <div
-                key={caption.id}
-                className="relative cursor-pointer group w-full h-full flex"
-                onClick={() => handleImageClick(index)}
-              >
-                <div
-                  className="relative bg-white dark:bg-[#1a1a1a] rounded-lg overflow-hidden
-                             shadow-md dark:shadow-lg ring-1 ring-gray-200 dark:ring-0
-                             hover:shadow-xl transition-all duration-300 flex flex-col w-full
-                             sm:max-w-[320px] sm:mx-auto"
-                >
-                  {/* Top Section - Branding */}
-                  <div className="p-3 flex justify-between items-center">
-                    <div className="flex items-center gap-2">
-                      <BrandImage variant="mark" alt="Crackd" className="w-6 h-6" />
-                      <span className="text-primary text-sm font-bold">Crackd</span>
-                    </div>
-
-                    {/* Upvote/Downvote counter */}
-                    <TooltipProvider>
-                      <div className="flex flex-col items-center gap-0">
-                        <Tooltip>
-                          <TooltipTrigger asChild>
-                            <button
-                              type="button"
-                              onClick={(event) => {
-                                event.stopPropagation()
-                                handleVote(caption.id, 1)
-                              }}
-                              className={`cursor-pointer transition-colors ${
-                                isUpvoted
-                                  ? 'text-primary'
-                                  : 'text-gray-500 dark:text-gray-400 hover:text-primary'
-                              }`}
-                            >
-                              <ChevronUp className="w-4 h-4" />
-                            </button>
-                          </TooltipTrigger>
-
-                          <TooltipContent
-                            side="left"
-                            className="bg-white text-gray-900 border border-gray-200
-                                       dark:bg-[#2a2a2a] dark:text-white
-                                       dark:border-gray-700/50"
-                          >
-                            <p>Upvote</p>
-                          </TooltipContent>
-                        </Tooltip>
-
-                        <span className="text-gray-900 dark:text-white text-sm font-medium">
-                          {caption.like_count}
-                        </span>
-
-                        <Tooltip>
-                          <TooltipTrigger asChild>
-                            <button
-                              type="button"
-                              onClick={(event) => {
-                                event.stopPropagation()
-                                handleVote(caption.id, -1)
-                              }}
-                              className={`cursor-pointer transition-colors ${
-                                isDownvoted
-                                  ? 'text-primary'
-                                  : 'text-gray-500 dark:text-gray-400 hover:text-primary'
-                              }`}
-                            >
-                              <ChevronDown className="w-4 h-4" />
-                            </button>
-                          </TooltipTrigger>
-
-                          <TooltipContent
-                            side="left"
-                            className="bg-white text-gray-900 border border-gray-200
-                                       dark:bg-[#2a2a2a] dark:text-white
-                                       dark:border-gray-700/50"
-                          >
-                            <p>Downvote</p>
-                          </TooltipContent>
-                        </Tooltip>
-                      </div>
-                    </TooltipProvider>
-                  </div>
-
-                  {/* Caption text */}
-                  <div className="px-3 pb-3">
-                    <p
-                      className="text-gray-900 dark:text-white text-base leading-relaxed
-                                 font-medium"
-                    >
-                      {caption.content}
-                    </p>
-                    {isAuthenticated && currentUserId === caption.profile_id && (
-                      <select
-                        aria-label="Caption category"
-                        value={caption.category ?? ''}
-                        onClick={(event) => event.stopPropagation()}
-                        onChange={(event) => handleCategoryChange(caption.id, event.target.value)}
-                        className="mt-3 w-full rounded border border-gray-300 bg-white px-2 py-1.5
-                          text-xs text-gray-900 focus-visible:outline-none focus-visible:ring-2
-                          focus-visible:ring-primary dark:border-white/15 dark:bg-[#171717]
-                          dark:text-white"
-                      >
-                        <option value="">Uncategorized</option>
-                        {categories.map((value) => (
-                          <option key={value} value={value}>
-                            {value}
-                          </option>
-                        ))}
-                      </select>
-                    )}
-                  </div>
-
-                  {/* Main image */}
-                  <div className="w-full flex-1 min-h-[320px] px-3 pb-3">
-                    <Top100CaptionImage src={displayUrl} srcSet={srcSet} captionId={caption.id} />
-                  </div>
-
-                  {/* Bottom action bar */}
-                  <div
-                    className="p-3 bg-gray-50 dark:bg-[#1a1a1a] border-t border-gray-200
-                               dark:border-white/10"
+                <div>
+                  <p className="text-xs font-bold uppercase tracking-[0.18em] text-primary">
+                    FunnyBone community
+                  </p>
+                  <h1
+                    className="mt-1 text-2xl font-bold tracking-tight text-foreground
+                    sm:text-3xl"
                   >
-                    <div className="flex items-center justify-between">
-                      <div
-                        className="p-2 text-gray-600 dark:text-white hover:bg-gray-200/70
-                                   dark:hover:bg-white/10 rounded transition-colors flex
-                                   items-center justify-center"
-                        onClick={(event) => event.stopPropagation()}
-                      >
-                        <BookmarkButton
-                          bookmarked={savedCaptions.includes(caption.id)}
-                          onClick={() => handleSlideSave(caption.id)}
-                          size={20}
-                        />
-                      </div>
-
-                      <div
-                        className="p-2 hover:bg-gray-200/70 dark:hover:bg-white/10 rounded
-                                   transition-colors flex items-center justify-center"
-                        onClick={(event) => event.stopPropagation()}
-                      >
-                        <ShareModal
-                          shareUrl={shareUrl}
-                          buttonClassName="text-gray-600 dark:text-white"
-                        />
-                      </div>
-                    </div>
-                  </div>
+                    Where pictures get a sense of humor.
+                  </h1>
+                  <p className="mt-1 max-w-2xl text-sm text-muted-foreground sm:text-base">
+                    Browse the funniest captions, vote for your favorites, or make one from a photo.
+                  </p>
                 </div>
               </div>
-            )
-          })}
+              <Link
+                href="/new"
+                data-tour="create"
+                className="inline-flex h-11 shrink-0 items-center justify-center
+              rounded-xl bg-primary px-5 text-sm font-semibold text-primary-foreground
+              shadow-sm transition hover:bg-primary/90"
+              >
+                Create a meme
+              </Link>
+            </div>
+          </div>
         </div>
-      )}
 
-      {/* Load more */}
-      {isLoading && (
-        <p className="text-center text-sm text-muted-foreground" role="status">
-          Updating captions…
-        </p>
-      )}
-      {hasMore && (
-        <div className="flex justify-center mt-8">
-          <button
-            type="button"
-            onClick={loadMore}
-            className="px-6 py-2 bg-primary/20 hover:bg-primary/30 text-primary
-                       rounded-full transition-colors duration-200"
+        <div
+          className="mx-auto mb-7 max-w-7xl space-y-4 rounded-2xl border border-border/70
+        bg-card/70 p-4 shadow-sm sm:px-6 sm:py-5"
+        >
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <div
+              data-tour="sort"
+              className="flex flex-wrap gap-2"
+              role="tablist"
+              aria-label="Feed sort"
+            >
+              {(
+                [
+                  ['trending', 'Trending'],
+                  ['newest', 'Latest'],
+                ] as const
+              ).map(([value, label]) => (
+                <button
+                  key={value}
+                  type="button"
+                  role="tab"
+                  aria-selected={sort === value}
+                  onClick={() => {
+                    setSort(value)
+                    setVisibleCount(itemsPerPage)
+                  }}
+                  className={`rounded-full border px-4 py-2 text-sm font-semibold transition-all ${
+                    sort === value
+                      ? 'border-primary bg-primary text-primary-foreground shadow-sm'
+                      : 'border-border bg-background text-muted-foreground ' +
+                        'hover:border-primary hover:text-primary'
+                  }`}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+            <input
+              data-tour="search"
+              aria-label="Search captions"
+              value={search}
+              onChange={(e) => {
+                setSearch(e.target.value)
+                setVisibleCount(itemsPerPage)
+              }}
+              placeholder="Search captions…"
+              className="w-full rounded-xl border border-input bg-background px-4 py-2.5 text-sm
+              text-foreground placeholder:text-muted-foreground focus-visible:outline-none
+              focus-visible:ring-2 focus-visible:ring-ring sm:max-w-xs"
+            />
+          </div>
+          <div className="flex flex-wrap items-center gap-3">
+            <label className="text-xs text-gray-400">
+              Time period{' '}
+              <select
+                value={period}
+                onChange={(e) => {
+                  setPeriod(e.target.value as FeedFilters['period'])
+                  setVisibleCount(itemsPerPage)
+                }}
+                className="ml-2 rounded-lg border border-input bg-background px-3 py-2 text-sm
+                text-foreground focus-visible:outline-none focus-visible:ring-2
+                focus-visible:ring-ring"
+              >
+                <option value="all">All Time</option>
+                <option value="today">Today</option>
+                <option value="24h">Past 24 Hours</option>
+                <option value="week">This Week</option>
+                <option value="month">This Month</option>
+                <option value="year">This Year</option>
+              </select>
+            </label>
+            <label className="text-xs text-gray-400">
+              Type{' '}
+              <select
+                value={mediaType}
+                onChange={(e) => {
+                  setMediaType(e.target.value as FeedFilters['type'])
+                  setVisibleCount(itemsPerPage)
+                }}
+                className="ml-2 rounded-lg border border-input bg-background px-3 py-2 text-sm
+                text-foreground focus-visible:outline-none focus-visible:ring-2
+                focus-visible:ring-ring"
+              >
+                <option value="all">All</option>
+                <option value="image">Images</option>
+                <option value="gif">GIFs</option>
+              </select>
+            </label>
+            {(period !== 'all' || mediaType !== 'all' || search) && (
+              <button
+                type="button"
+                onClick={() => {
+                  setPeriod('all')
+                  setMediaType('all')
+                  setSearch('')
+                  setVisibleCount(itemsPerPage)
+                }}
+                className="text-sm text-primary hover:underline"
+              >
+                Clear filters
+              </button>
+            )}
+          </div>
+        </div>
+
+        {/* Show items per page */}
+        <div className="flex-1 w-full flex flex-col gap-8 p-4 relative">
+          <div className="flex justify-end items-center w-full max-w-7xl mx-auto px-4">
+            <div className="flex items-center gap-4">
+              <span className="text-sm text-muted-foreground">Show</span>
+
+              <div className="relative" ref={dropdownRef}>
+                <button
+                  type="button"
+                  aria-expanded={isShowDropdownOpen}
+                  onClick={() => setIsShowDropdownOpen((open) => !open)}
+                  className="flex items-center gap-2 bg-background/30 border border-primary/20
+                           rounded-lg px-3 py-1.5 text-sm text-primary
+                           hover:border-primary/40 transition-colors duration-200"
+                >
+                  {itemsPerPage}
+                  <IconChevronDown className="w-4 h-4" />
+                </button>
+
+                {isShowDropdownOpen && (
+                  <div
+                    className="absolute right-0 mt-2 w-20 bg-background/90 border
+                             border-primary/20 rounded-lg shadow-lg overflow-hidden z-50"
+                  >
+                    {[8, 12, 16, 24].map((value) => (
+                      <button
+                        key={value}
+                        type="button"
+                        onClick={() => {
+                          handleItemsPerPageChange(value.toString())
+                          setIsShowDropdownOpen(false)
+                        }}
+                        className="w-full px-3 py-2 text-sm text-primary hover:bg-primary/10
+                                 transition-colors duration-200 text-left"
+                      >
+                        {value}
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              <span className="text-sm text-muted-foreground">at a time</span>
+            </div>
+          </div>
+        </div>
+
+        {/* Captions */}
+        {visibleCaptions.length === 0 ? (
+          <p className="text-center text-gray-400 mt-12 text-lg">No captions found.</p>
+        ) : (
+          <div
+            data-tour="feed"
+            className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6"
           >
-            Load More
-          </button>
-        </div>
-      )}
+            {visibleCaptions.map((caption, index) => {
+              // Generate thumbnail URLs.
+              const info = parseImageUrl(caption.image_url)
+              let displayUrl = caption.image_url
 
-      {/* Caption modal */}
-      {selectedIndex !== null && popularCaptions.length > 0 && (
-        <CaptionModal
-          items={popularCaptions.map((caption) => ({
-            id: caption.id,
-            content: caption.content,
-            imageUrl: caption.image_url,
-          }))}
-          currentIndex={selectedIndex}
-          onClose={handleCloseCarousel}
-          onIndexChange={(index) => setSelectedIndex(index)}
-          savedCaptionIds={savedCaptions}
-          onSave={handleSlideSave}
-          wrapNavigation
+              let srcSet: string | undefined
+
+              if (info) {
+                const baseUrl = caption.image_url.split('/').slice(0, 3).join('/')
+
+                const thumbnails = generateThumbnailUrls(
+                  baseUrl,
+                  info.userId,
+                  info.imageId,
+                  info.extension
+                )
+
+                displayUrl = thumbnails.gridUrl
+                srcSet = thumbnails.srcSet
+              }
+
+              const shareUrl = buildCaptionShareUrl(caption.id)
+              const currentVote = userVotes[caption.id] ?? null
+              const isUpvoted = currentVote === 1
+              const isDownvoted = currentVote === -1
+
+              return (
+                <div
+                  key={caption.id}
+                  className="relative cursor-pointer group w-full h-full flex"
+                  onClick={() => handleImageClick(index)}
+                >
+                  <div
+                    data-tour={index === 0 ? 'feed-card' : undefined}
+                    className="relative bg-card text-card-foreground rounded-2xl overflow-hidden
+                             shadow-sm ring-1 ring-border/70 hover:shadow-xl hover:-translate-y-0.5
+                             transition-all duration-300 flex flex-col w-full
+                             sm:max-w-[320px] sm:mx-auto"
+                  >
+                    {/* Top Section - Branding */}
+                    <div className="p-3 flex justify-between items-center">
+                      <div className="flex items-center gap-2">
+                        <BrandImage variant="mark" alt="Crackd" className="w-6 h-6" />
+                        <span className="text-primary text-sm font-bold">Crackd</span>
+                      </div>
+
+                      {/* Upvote/Downvote counter */}
+                      <TooltipProvider>
+                        <div
+                          data-tour={index === 0 ? 'vote' : undefined}
+                          className="flex flex-col items-center gap-0"
+                        >
+                          <Tooltip>
+                            <TooltipTrigger asChild>
+                              <button
+                                type="button"
+                                onClick={(event) => {
+                                  event.stopPropagation()
+                                  handleVote(caption.id, 1)
+                                }}
+                                className={`cursor-pointer transition-colors ${
+                                  isUpvoted
+                                    ? 'text-primary'
+                                    : 'text-muted-foreground hover:text-primary'
+                                }`}
+                              >
+                                <ChevronUp className="w-4 h-4" />
+                              </button>
+                            </TooltipTrigger>
+
+                            <TooltipContent
+                              side="left"
+                              className="bg-popover text-popover-foreground border border-border"
+                            >
+                              <p>Upvote</p>
+                            </TooltipContent>
+                          </Tooltip>
+
+                          <span className="text-foreground text-sm font-semibold tabular-nums">
+                            {caption.like_count}
+                          </span>
+
+                          <Tooltip>
+                            <TooltipTrigger asChild>
+                              <button
+                                type="button"
+                                onClick={(event) => {
+                                  event.stopPropagation()
+                                  handleVote(caption.id, -1)
+                                }}
+                                className={`cursor-pointer transition-colors ${
+                                  isDownvoted
+                                    ? 'text-primary'
+                                    : 'text-muted-foreground hover:text-primary'
+                                }`}
+                              >
+                                <ChevronDown className="w-4 h-4" />
+                              </button>
+                            </TooltipTrigger>
+
+                            <TooltipContent
+                              side="left"
+                              className="bg-popover text-popover-foreground border border-border"
+                            >
+                              <p>Downvote</p>
+                            </TooltipContent>
+                          </Tooltip>
+                        </div>
+                      </TooltipProvider>
+                    </div>
+
+                    {/* Caption text */}
+                    <div className="px-3 pb-3">
+                      <p
+                        className="text-foreground text-[0.98rem] leading-7 font-medium
+                        tracking-[0.005em]"
+                      >
+                        {caption.content}
+                      </p>
+                      {isAuthenticated && currentUserId === caption.profile_id && (
+                        <select
+                          aria-label="Caption category"
+                          value={caption.category ?? ''}
+                          onClick={(event) => event.stopPropagation()}
+                          onChange={(event) => handleCategoryChange(caption.id, event.target.value)}
+                          className="mt-3 w-full rounded-lg border border-input bg-background
+                          px-2 py-1.5
+                          text-xs text-foreground focus-visible:outline-none focus-visible:ring-2
+                          focus-visible:ring-ring"
+                        >
+                          <option value="">Uncategorized</option>
+                          {categories.map((value) => (
+                            <option key={value} value={value}>
+                              {value}
+                            </option>
+                          ))}
+                        </select>
+                      )}
+                    </div>
+
+                    {/* Main image */}
+                    <div className="w-full flex-1 min-h-[320px] px-3 pb-3">
+                      <Top100CaptionImage src={displayUrl} srcSet={srcSet} captionId={caption.id} />
+                    </div>
+
+                    {/* Bottom action bar */}
+                    <div className="p-3 bg-muted/40 border-t border-border">
+                      <div className="flex items-center justify-between">
+                        <div
+                          data-tour={index === 0 ? 'save' : undefined}
+                          className="p-2 text-foreground hover:bg-accent rounded-lg
+                                   transition-colors flex
+                                   items-center justify-center"
+                          onClick={(event) => event.stopPropagation()}
+                        >
+                          <BookmarkButton
+                            bookmarked={savedCaptions.includes(caption.id)}
+                            onClick={() => handleSlideSave(caption.id)}
+                            size={20}
+                          />
+                        </div>
+
+                        <div
+                          className="p-2 hover:bg-accent rounded-lg
+                                   transition-colors flex items-center justify-center"
+                          onClick={(event) => event.stopPropagation()}
+                        >
+                          <ShareModal shareUrl={shareUrl} buttonClassName="text-foreground" />
+                        </div>
+                      </div>
+                      {!isAuthenticated && (
+                        <Link
+                          href="/sign-up"
+                          onClick={(event) => event.stopPropagation()}
+                          className="mt-2 flex items-center justify-center gap-1.5 rounded-lg
+                          bg-primary/10 px-2 py-1.5 text-xs font-medium text-primary
+                          transition-colors hover:bg-primary/15"
+                        >
+                          <LockKeyhole className="h-3 w-3" />
+                          Sign in to vote and save
+                        </Link>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              )
+            })}
+          </div>
+        )}
+
+        {/* Load more */}
+        {isLoading && (
+          <p className="text-center text-sm text-muted-foreground" role="status">
+            Updating captions…
+          </p>
+        )}
+        {hasMore && (
+          <div className="flex justify-center mt-8">
+            <button
+              type="button"
+              onClick={loadMore}
+              className="px-6 py-2 bg-primary/20 hover:bg-primary/30 text-primary
+                       rounded-full transition-colors duration-200"
+            >
+              Load More
+            </button>
+          </div>
+        )}
+
+        {/* Caption modal */}
+        {selectedIndex !== null && popularCaptions.length > 0 && (
+          <CaptionModal
+            items={popularCaptions.map((caption) => ({
+              id: caption.id,
+              content: caption.content,
+              imageUrl: caption.image_url,
+            }))}
+            currentIndex={selectedIndex}
+            onClose={handleCloseCarousel}
+            onIndexChange={(index) => setSelectedIndex(index)}
+            savedCaptionIds={savedCaptions}
+            onSave={handleSlideSave}
+            wrapNavigation
+          />
+        )}
+
+        {/* Login prompt modal */}
+        <LoginPromptModal
+          open={showLoginPrompt}
+          onOpenChange={setShowLoginPrompt}
+          action={loginPromptAction}
+          onProceed={() => {
+            setShowLoginPrompt(false)
+            router.push('/login')
+          }}
         />
-      )}
-
-      {/* Login prompt modal */}
-      <LoginPromptModal
-        open={showLoginPrompt}
-        onOpenChange={setShowLoginPrompt}
-        action={loginPromptAction}
-        onProceed={() => {
-          setShowLoginPrompt(false)
-          router.push('/login')
-        }}
-      />
-    </div>
+      </div>
+    </>
   )
 }

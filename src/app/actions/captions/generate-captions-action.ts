@@ -146,7 +146,17 @@ async function makeRequest<T>(
   }
 
   if (!response.ok) {
-    await response.body?.cancel()
+    const diagnostic = await getAuthFailureDiagnostic(response)
+    if (response.status === 401 || response.status === 403) {
+      // Keep diagnostics useful without logging backend response text, tokens,
+      // user identifiers, or arbitrary values returned by the API.
+      console.warn('Caption API authentication failure', {
+        status: response.status,
+        reason: diagnostic,
+      })
+    } else {
+      await response.body?.cancel()
+    }
     if (response.status === 401) {
       throw new Error(
         'The caption service could not validate your session. Please sign in again. '
@@ -160,6 +170,30 @@ async function makeRequest<T>(
   }
 
   return response.json()
+}
+
+async function getAuthFailureDiagnostic(response: Response): Promise<string> {
+  try {
+    const body: unknown = await response.json()
+    const candidates = body && typeof body === 'object'
+      ? Object.values(body as Record<string, unknown>)
+      : []
+    const detail = candidates
+      .filter((value): value is string => typeof value === 'string')
+      .join(' ')
+      .toLowerCase()
+
+    if (/issuer|\biss\b/.test(detail)) return 'issuer_rejected'
+    if (/invalid.*jwt|jwt.*invalid|token.*invalid/.test(detail)) return 'invalid_token'
+    if (/authorization.*header|missing.*bearer|bearer.*missing/.test(detail)) {
+      return 'authorization_header_rejected'
+    }
+    if (/audience|\baud\b/.test(detail)) return 'audience_rejected'
+    if (/expired|expiration/.test(detail)) return 'token_expired'
+  } catch {
+    // Response bodies may be empty or non-JSON; never log their raw contents.
+  }
+  return 'authentication_rejected_unspecified'
 }
 
 export async function generatePresignedUrl(

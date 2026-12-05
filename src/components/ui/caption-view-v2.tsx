@@ -24,7 +24,7 @@ export function CaptionViewV2({
   currentIndex = 0,
   totalCount = 1,
   imageClassName,
-  tone = 'dark',
+  tone = 'auto',
   containerClassName,
 }: {
   id: string

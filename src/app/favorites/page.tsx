@@ -288,8 +288,10 @@ export default function SavedCaptionsPage() {
                     onClick={() => handleImageClick(index)}
                   >
                     <div
-                      className="relative bg-[#1a1a1a] rounded-lg overflow-hidden shadow-lg
-                                  hover:shadow-xl transition-all duration-300 flex flex-col
+                      className="relative bg-card text-card-foreground rounded-2xl overflow-hidden
+                                  border border-border/70 shadow-sm hover:shadow-xl
+                                  hover:-translate-y-0.5
+                                  transition-all duration-300 flex flex-col
                                   w-full sm:max-w-[350px] sm:mx-auto h-full"
                     >
                       {/* Top Section - Branding */}
@@ -303,7 +305,7 @@ export default function SavedCaptionsPage() {
 
                       {/* Caption Text - Below header */}
                       <div className="px-3 pb-3 flex-shrink-0">
-                        <p className="text-white text-base leading-relaxed font-medium line-clamp-3">
+                        <p className="text-foreground text-base leading-7 font-medium line-clamp-3">
                           {caption.content}
                         </p>
                       </div>
@@ -316,17 +318,19 @@ export default function SavedCaptionsPage() {
                             srcSet={srcSet}
                             sizes="(max-width: 640px) 320px, (max-width: 768px) 320px, 320px"
                             alt={`Caption Image ${caption.id}`}
-                            className="absolute inset-0 w-full h-full object-contain sm:object-cover rounded"
+                            className="absolute inset-0 h-full w-full rounded object-contain
+                              sm:object-cover"
                             loading="lazy"
                           />
                         </div>
                       </div>
 
                       {/* Bottom Action Bar */}
-                      <div className="p-3 bg-[#1a1a1a] border-t border-white/10 flex-shrink-0">
+                      <div className="p-3 bg-muted/40 border-t border-border flex-shrink-0">
                         <div className="flex items-center justify-between">
                           <div
-                            className="p-2 hover:bg-white/10 rounded transition-colors
+                            className="p-2 text-foreground hover:bg-accent rounded-lg
+                                       transition-colors
                                         flex items-center justify-center"
                             onClick={(e) => e.stopPropagation()}
                           >
@@ -339,7 +343,8 @@ export default function SavedCaptionsPage() {
                             />
                           </div>
                           <div
-                            className="p-2 hover:bg-white/10 rounded transition-colors
+                            className="p-2 text-foreground hover:bg-accent rounded-lg
+                                       transition-colors
                                         flex items-center justify-center"
                             onClick={(e) => e.stopPropagation()}
                           >

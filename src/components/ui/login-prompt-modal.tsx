@@ -27,8 +27,8 @@ export function LoginPromptModal({
         <DialogHeader>
           <DialogTitle className="text-primary">Login required</DialogTitle>
           <DialogDescription>
-            Please log in to {action === "vote" ? "vote on" : "save"} captions. You will
-            be redirected to the login page.
+            Sign in to {action === "vote" ? "vote on captions" : "save captions"} and keep
+            your favorites with you. You&apos;ll return right here after logging in.
           </DialogDescription>
         </DialogHeader>
 
@@ -37,8 +37,7 @@ export function LoginPromptModal({
             type="button"
             variant="outline"
             onClick={() => onOpenChange(false)}
-            className="hover:bg-[#9c9793]"
-            style={{ backgroundColor: "#a49f9b", color: "black" }}
+            className="border-border bg-background text-foreground hover:bg-accent"
           >
             Cancel
           </Button>
@@ -47,7 +46,7 @@ export function LoginPromptModal({
             onClick={onProceed}
             className="bg-primary text-primary-foreground hover:bg-primary/90 focus:ring-primary/30"
           >
-            Log in
+            Sign in
           </Button>
         </DialogFooter>
       </DialogContent>

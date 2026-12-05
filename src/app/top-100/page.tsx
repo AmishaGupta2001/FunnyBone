@@ -369,7 +369,7 @@ export default function PopularCaptionsPage() {
                           tracking-[-0.02em] z-10 transition-colors 
                           duration-200 ${
                             filter === f 
-                              ? "text-white dark:text-white border-2 border-primary"
+                              ? "text-primary-foreground border-2 border-primary"
                               : "text-gray-800 dark:text-[#9A9A9A]"
                           } ${
                             f === "week"
@@ -464,9 +464,9 @@ export default function PopularCaptionsPage() {
                 onClick={() => handleImageClick(index)}
               >
                 <div
-                  className="relative bg-white dark:bg-[#1a1a1a] rounded-lg overflow-hidden
-                         shadow-md dark:shadow-lg ring-1 ring-gray-200 dark:ring-0
-                         hover:shadow-xl transition-all duration-300 flex flex-col w-full
+                  className="relative bg-card text-card-foreground rounded-2xl overflow-hidden
+                         border border-border/70 shadow-sm hover:shadow-xl hover:-translate-y-0.5
+                         transition-all duration-300 flex flex-col w-full
                          sm:max-w-[320px] sm:mx-auto"
                 >
                   {/* Top Section - Branding */}
@@ -490,7 +490,7 @@ export default function PopularCaptionsPage() {
                               className={`cursor-pointer transition-colors ${
                                 isUpvoted
                                   ? "text-primary"
-                                  : "text-gray-500 dark:text-gray-400 hover:text-primary"
+                                  : "text-muted-foreground hover:text-primary"
                               }`}
                             >
                               <ChevronUp className="w-4 h-4" />
@@ -498,14 +498,12 @@ export default function PopularCaptionsPage() {
                           </TooltipTrigger>
                           <TooltipContent
                             side="left"
-                            className="bg-white text-gray-900 border border-gray-200
-                                       dark:bg-[#2a2a2a] dark:text-white
-                                       dark:border-gray-700/50"
+                            className="bg-popover text-popover-foreground border border-border"
                           >
                             <p>Upvote</p>
                           </TooltipContent>
                         </Tooltip>
-                        <span className="text-gray-900 dark:text-white text-sm font-medium">
+                        <span className="text-foreground text-sm font-semibold tabular-nums">
                           {caption.like_count}
                         </span>
                         <Tooltip>
@@ -518,7 +516,7 @@ export default function PopularCaptionsPage() {
                               className={`cursor-pointer transition-colors ${
                                 isDownvoted
                                   ? "text-primary"
-                                  : "text-gray-500 dark:text-gray-400 hover:text-primary"
+                                  : "text-muted-foreground hover:text-primary"
                               }`}
                             >
                               <ChevronDown className="w-4 h-4" />
@@ -526,9 +524,7 @@ export default function PopularCaptionsPage() {
                           </TooltipTrigger>
                           <TooltipContent
                             side="left"
-                            className="bg-white text-gray-900 border border-gray-200
-                                       dark:bg-[#2a2a2a] dark:text-white
-                                       dark:border-gray-700/50"
+                            className="bg-popover text-popover-foreground border border-border"
                           >
                             <p>Downvote</p>
                           </TooltipContent>
@@ -540,8 +536,8 @@ export default function PopularCaptionsPage() {
                   {/* Caption Text - Below header */}
                   <div className="px-3 pb-3">
                     <p
-                      className="text-gray-900 dark:text-white text-base leading-relaxed
-                                 font-medium"
+                      className="text-foreground text-[0.98rem] leading-7 font-medium
+                        tracking-[0.005em]"
                     >
                       {caption.content}
                     </p>
@@ -558,13 +554,12 @@ export default function PopularCaptionsPage() {
 
                   {/* Bottom Action Bar */}
                   <div
-                    className="p-3 bg-gray-50 dark:bg-[#1a1a1a] border-t border-gray-200
-                               dark:border-white/10"
+                    className="p-3 bg-muted/40 border-t border-border"
                   >
                     <div className="flex items-center justify-between">
                       <div
-                        className="p-2 text-gray-600 dark:text-white hover:bg-gray-200/70
-                                    dark:hover:bg-white/10 rounded transition-colors flex
+                        className="p-2 text-foreground hover:bg-accent rounded-lg
+                                   transition-colors flex
                                     items-center justify-center"
                         onClick={(event) => event.stopPropagation()}
                       >
@@ -575,13 +570,13 @@ export default function PopularCaptionsPage() {
                         />
                       </div>
                       <div
-                        className="p-2 hover:bg-gray-200/70 dark:hover:bg-white/10 rounded
+                        className="p-2 hover:bg-accent rounded-lg
                                     transition-colors flex items-center justify-center"
                         onClick={(event) => event.stopPropagation()}
                       >
                         <ShareModal
                           shareUrl={shareUrl}
-                          buttonClassName="text-gray-600 dark:text-white"
+                          buttonClassName="text-foreground"
                         />
                       </div>
                     </div>

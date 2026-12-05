@@ -10,6 +10,7 @@ import {
   Bookmark,
   Image as ImageIcon,
   Rss,
+  Sparkles,
 } from "lucide-react";
 import { UserHeaderMenu } from "./user-header-menu";
 import { useEffect, useState } from "react";
@@ -59,6 +60,7 @@ export default function MobileSlideMenu({
 
   const navItems = [
     { label: "Feed", href: "/", icon: Rss },
+    { label: "Create", href: "/new", icon: Sparkles },
     { label: "Saved", href: "/favorites", icon: Bookmark },
     { label: "Liked", href: "/liked", icon: Heart },
   ];
@@ -104,16 +106,17 @@ export default function MobileSlideMenu({
               animate={{ x: 0 }}
               exit={{ x: "100%" }}
               transition={{ type: "spring", damping: 25, stiffness: 200 }}
-              className="fixed top-0 right-0 h-full w-80 bg-[#1a1a1a] border-l border-gray-800/50 z-50 flex flex-col shadow-2xl"
+              className="fixed top-0 right-0 h-full w-80 bg-background text-foreground
+                border-l border-border z-50 flex flex-col shadow-2xl"
             >
               {/* Header */}
-              <div className="flex items-center justify-end p-6 border-b border-gray-800/50">
+              <div className="flex items-center justify-end p-6 border-b border-border">
                 <button
                   onClick={closeMenu}
-                  className="p-2 hover:bg-white/10 rounded-lg transition-colors"
+                  className="p-2 hover:bg-accent rounded-lg transition-colors"
                   aria-label="Close menu"
                 >
-                  <X className="w-5 h-5 text-gray-400" />
+                  <X className="w-5 h-5 text-muted-foreground" />
                 </button>
               </div>
 
@@ -134,8 +137,8 @@ export default function MobileSlideMenu({
                       onClick={closeMenu}
                       className={cn(
                         "flex items-center gap-4 p-4 rounded-lg transition-all",
-                        "hover:bg-white/5",
-                        isActive ? "bg-white/5" : ""
+                        "hover:bg-accent",
+                        isActive ? "bg-accent" : ""
                       )}
                     >
                       <Icon
@@ -150,7 +153,7 @@ export default function MobileSlideMenu({
                         <div
                           className={cn(
                             "text-base font-medium",
-                            isActive ? "text-primary" : "text-white"
+                            isActive ? "text-primary" : "text-foreground"
                           )}
                         >
                           {item.label}
@@ -175,8 +178,8 @@ export default function MobileSlideMenu({
                         onClick={closeMenu}
                         className={cn(
                           "flex items-center gap-4 p-4 rounded-lg transition-all",
-                          "hover:bg-white/5",
-                          isActive ? "bg-white/5" : ""
+                          "hover:bg-accent",
+                          isActive ? "bg-accent" : ""
                         )}
                       >
                         <Icon
@@ -190,7 +193,7 @@ export default function MobileSlideMenu({
                         <div
                           className={cn(
                             "text-base font-medium",
-                            isActive ? "text-primary" : "text-white"
+                            isActive ? "text-primary" : "text-foreground"
                           )}
                         >
                           {item.label}
@@ -202,7 +205,7 @@ export default function MobileSlideMenu({
               </div>
 
               {/* User Profile Footer */}
-              <div className="border-t border-gray-800/50 bg-[#1a1a1a]">
+              <div className="border-t border-border bg-background">
                 <div className="flex items-center gap-4 p-4">
                   <UserHeaderMenu
                     email={email}
@@ -211,10 +214,10 @@ export default function MobileSlideMenu({
                     showOnMobile
                   />
                   <div className="flex-1 min-w-0">
-                    <div className="text-sm font-medium text-white truncate">
+                    <div className="text-sm font-medium text-foreground truncate">
                       {formatName()}
                     </div>
-                    <div className="text-xs py-1 text-gray-500 truncate">
+                    <div className="text-xs py-1 text-muted-foreground truncate">
                       {email}
                     </div>
                   </div>
