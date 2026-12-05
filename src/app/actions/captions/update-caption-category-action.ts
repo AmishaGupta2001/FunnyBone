@@ -8,11 +8,12 @@ const memeCategories = [
 ]
 
 export async function updateCaptionCategoryAction(captionIds: string[], category: string) {
-  if (!memeCategories.includes(category) || captionIds.length === 0) return
+  if ((category !== '' && !memeCategories.includes(category)) || captionIds.length === 0) return
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) throw new Error('Sign in to assign a category.')
-  const { error } = await supabase.from('captions').update({ category })
-    .in('id', captionIds).eq('profile_id', user.id)
+  const { data, error } = await supabase.from('captions').update({ category: category || null })
+    .in('id', captionIds).eq('profile_id', user.id).select('id')
   if (error) throw new Error('Could not assign the meme category.')
+  if (!data?.length) throw new Error('You can only update categories on your own captions.')
 }

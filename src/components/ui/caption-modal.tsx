@@ -63,7 +63,8 @@ export function CaptionModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex justify-center items-center bg-black/80 backdrop-blur-sm cursor-pointer p-4 overflow-y-auto"
+      className="fixed inset-0 z-50 flex justify-center items-center bg-black/80
+        backdrop-blur-sm cursor-pointer p-4 overflow-y-auto"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
@@ -73,6 +74,16 @@ export function CaptionModal({
         onClick={(event) => event.stopPropagation()}
       >
         <div className="relative flex flex-col items-center pt-4">
+          {items.length > 0 && (
+            <div
+              className="absolute right-3 top-3 z-10 rounded-full border border-white/30
+                bg-black/75 px-3 py-1 text-sm font-semibold text-white shadow-lg"
+              aria-live="polite"
+              aria-label={`Image ${safeIndex + 1} of ${items.length}`}
+            >
+              {safeIndex + 1} / {items.length}
+            </div>
+          )}
           {current ? (
             <>
               <CaptionViewV2

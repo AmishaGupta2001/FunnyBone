@@ -16,7 +16,6 @@ import {
 import { useToast } from '@/hooks/use-toast'
 import ShareModal from '@/components/share-modal'
 import { IconChevronDown } from '@tabler/icons-react'
-import { CaptionGridSkeleton } from '@/components/ui/image-grid-skeleton'
 import { useRouter } from 'next/navigation'
 import { LoginPromptModal } from '@/components/ui/login-prompt-modal'
 import { checkAuthStatusAction } from '@/app/actions/auth/check-auth-status'
@@ -27,6 +26,7 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/comp
 import { CaptionModal } from '@/components/ui/caption-modal'
 import { BookmarkButton } from '@/components/ui/bookmark-button'
 import { Top100CaptionImage } from '@/components/top-100-caption-image'
+import { updateCaptionCategoryAction } from '@/app/actions/captions/update-caption-category-action'
 
 // Functions to load our pregenerated thumbnails
 const THUMBNAIL_SIZES = [320, 480, 640, 750, 828, 1080, 1200, 1920, 2048, 3840] as const
@@ -67,6 +67,7 @@ type PopularCaption = {
   is_common_use: boolean
   created_at: string
   category?: string | null
+  profile_id?: string | null
 }
 
 interface PopularCaptionsPageClientProps {
@@ -114,15 +115,35 @@ export default function PopularCaptionsPageClient({
   const router = useRouter()
 
   const [isAuthenticated, setIsAuthenticated] = useState<boolean>(initialIsAuthenticated)
+  const [currentUserId, setCurrentUserId] = useState<string | null>(null)
   const [showLoginPrompt, setShowLoginPrompt] = useState(false)
   const [savedCaptions, setSavedCaptions] = useState<string[]>([])
   const isFirstLoad = useRef(true)
 
-  const [sort, setSort] = useState<FeedFilters['sort']>('liked')
+  const [sort, setSort] = useState<FeedFilters['sort']>('trending')
   const [period, setPeriod] = useState<FeedFilters['period']>(initialPeriod)
   const [mediaType, setMediaType] = useState<FeedFilters['type']>('all')
-  const [category, setCategory] = useState('all')
   const [search, setSearch] = useState('')
+  const [debouncedSearch, setDebouncedSearch] = useState('')
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => setDebouncedSearch(search.trim()), 350)
+    return () => window.clearTimeout(timer)
+  }, [search])
+
+  useEffect(() => {
+    checkAuthStatusAction().then((auth) => {
+      setCurrentUserId(auth.userId)
+      setIsAuthenticated(auth.isAuthenticated && !auth.isAnonymous)
+    })
+  }, [])
+
+  useEffect(() => {
+    if (selectedIndex !== null && popularCaptions.length === 0) setSelectedIndex(null)
+    else if (selectedIndex !== null && selectedIndex >= popularCaptions.length) {
+      setSelectedIndex(Math.max(0, popularCaptions.length - 1))
+    }
+  }, [selectedIndex, popularCaptions.length])
 
   // Close the Show dropdown when the user clicks outside it.
   useEffect(() => {
@@ -160,12 +181,12 @@ export default function PopularCaptionsPageClient({
           sort,
           period,
           type: mediaType,
-          category,
-          search,
+          search: debouncedSearch,
         })
         const auth = await checkAuthStatusAction()
 
         setIsAuthenticated(auth.isAuthenticated && !auth.isAnonymous)
+        setCurrentUserId(auth.userId)
         setPopularCaptions(captions)
 
         if (auth.isAuthenticated && !auth.isAnonymous && captions.length > 0) {
@@ -194,7 +215,7 @@ export default function PopularCaptionsPageClient({
     }
 
     fetchData()
-  }, [toast, sort, period, mediaType, category, search])
+  }, [toast, sort, period, mediaType, debouncedSearch])
 
   // Fetch saved captions when authentication status changes.
   useEffect(() => {
@@ -318,6 +339,31 @@ export default function PopularCaptionsPageClient({
     }
   }
 
+  const handleCategoryChange = async (captionId: string, value: string) => {
+    const nextCategory = value || null
+    const previousCategory =
+      popularCaptions.find((caption) => caption.id === captionId)?.category ?? null
+    setPopularCaptions((items) =>
+      items.map((caption) =>
+        caption.id === captionId ? { ...caption, category: nextCategory } : caption
+      )
+    )
+    try {
+      await updateCaptionCategoryAction([captionId], nextCategory ?? '')
+    } catch (error) {
+      setPopularCaptions((items) =>
+        items.map((caption) =>
+          caption.id === captionId ? { ...caption, category: previousCategory } : caption
+        )
+      )
+      toast({
+        title: 'Category not saved',
+        description:
+          error instanceof Error ? error.message : 'Could not update category.',
+      })
+    }
+  }
+
   const handleImageClick = (index: number) => {
     setSelectedIndex(index)
   }
@@ -375,46 +421,6 @@ export default function PopularCaptionsPageClient({
   const visibleCaptions = popularCaptions.slice(0, visibleCount)
   const hasMore = visibleCount < popularCaptions.length
 
-  if (isLoading) {
-    return (
-      <div className="container mx-auto px-4">
-        <div className="flex justify-center mb-8 relative" style={{ height: '44px' }}>
-          <div
-            className="relative flex justify-between w-full max-w-[470px]
-                        h-[36px] sm:h-[44px] bg-transparent rounded-3xl mx-auto
-                        border border-[#666363] overflow-hidden"
-          >
-            <div
-              className={[
-                'absolute inset-y-0 left-0 w-1/4 rounded-[16px]',
-                'bg-gray-500/20 animate-skeleton',
-              ].join(' ')}
-            />
-
-            {/* Filter buttons skeleton */}
-            <div className="w-full flex relative z-10">
-              {['Trending', 'Most Liked', 'Newest', 'Top 100'].map((label) => (
-                <div key={label} className="w-1/4 flex items-center justify-center">
-                  <div className="h-4 w-16 bg-gray-400 rounded animate-skeleton" />
-                </div>
-              ))}
-            </div>
-
-            {[1, 2, 3].map((index) => (
-              <div
-                key={index}
-                className="absolute top-0 bottom-0 w-[2px] bg-[#666363]"
-                style={{ left: `${index * 25}%` }}
-              />
-            ))}
-          </div>
-        </div>
-
-        <CaptionGridSkeleton count={8} />
-      </div>
-    )
-  }
-
   return (
     <div className="container mx-auto px-1 py-1">
       {/* Mobile-only Get Crackd Box */}
@@ -442,9 +448,7 @@ export default function PopularCaptionsPageClient({
             {(
               [
                 ['trending', 'Trending'],
-                ['liked', 'Most Liked'],
-                ['newest', 'Newest'],
-                ['top100', 'Top 100'],
+                ['newest', 'Latest'],
               ] as const
             ).map(([value, label]) => (
               <button
@@ -459,7 +463,8 @@ export default function PopularCaptionsPageClient({
                 className={`rounded-full border px-4 py-2 text-sm transition-colors ${
                   sort === value
                     ? 'border-primary bg-primary text-white'
-                    : 'border-white/15 text-gray-300 hover:border-primary hover:text-white'
+                    : 'border-gray-300 text-gray-700 hover:border-primary hover:text-primary ' +
+                      'dark:border-white/15 dark:text-gray-300 dark:hover:text-white'
                 }`}
               >
                 {label}
@@ -474,8 +479,10 @@ export default function PopularCaptionsPageClient({
               setVisibleCount(itemsPerPage)
             }}
             placeholder="Search captions…"
-            className="w-full rounded-lg border border-white/15 bg-black/30 px-4 py-2 text-sm
-              text-white placeholder:text-gray-500 sm:max-w-xs"
+            className="w-full rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm
+              text-gray-900 placeholder:text-gray-500 focus-visible:outline-none
+              focus-visible:ring-2 focus-visible:ring-primary dark:border-white/15
+              dark:bg-black/30 dark:text-white dark:placeholder:text-gray-500 sm:max-w-xs"
           />
         </div>
         <div className="flex flex-wrap items-center gap-3">
@@ -487,8 +494,9 @@ export default function PopularCaptionsPageClient({
                 setPeriod(e.target.value as FeedFilters['period'])
                 setVisibleCount(itemsPerPage)
               }}
-              className="ml-2 rounded-lg border border-white/15 bg-[#171717] px-3 py-2 text-sm
-                text-white"
+              className="ml-2 rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm
+                text-gray-900 focus-visible:outline-none focus-visible:ring-2
+                focus-visible:ring-primary dark:border-white/15 dark:bg-[#171717] dark:text-white"
             >
               <option value="all">All Time</option>
               <option value="today">Today</option>
@@ -506,40 +514,21 @@ export default function PopularCaptionsPageClient({
                 setMediaType(e.target.value as FeedFilters['type'])
                 setVisibleCount(itemsPerPage)
               }}
-              className="ml-2 rounded-lg border border-white/15 bg-[#171717] px-3 py-2 text-sm
-                text-white"
+              className="ml-2 rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm
+                text-gray-900 focus-visible:outline-none focus-visible:ring-2
+                focus-visible:ring-primary dark:border-white/15 dark:bg-[#171717] dark:text-white"
             >
               <option value="all">All</option>
               <option value="image">Images</option>
               <option value="gif">GIFs</option>
             </select>
           </label>
-          <label className="text-xs text-gray-400">
-            Category{' '}
-            <select
-              value={category}
-              onChange={(e) => {
-                setCategory(e.target.value)
-                setVisibleCount(itemsPerPage)
-              }}
-              className="ml-2 rounded-lg border border-white/15 bg-[#171717] px-3 py-2 text-sm
-                text-white"
-            >
-              <option value="all">All Categories</option>
-              {categories.map((value) => (
-                <option key={value} value={value}>
-                  {value}
-                </option>
-              ))}
-            </select>
-          </label>
-          {(period !== 'all' || mediaType !== 'all' || category !== 'all' || search) && (
+          {(period !== 'all' || mediaType !== 'all' || search) && (
             <button
               type="button"
               onClick={() => {
                 setPeriod('all')
                 setMediaType('all')
-                setCategory('all')
                 setSearch('')
                 setVisibleCount(itemsPerPage)
               }}
@@ -722,6 +711,25 @@ export default function PopularCaptionsPageClient({
                     >
                       {caption.content}
                     </p>
+                    {isAuthenticated && currentUserId === caption.profile_id && (
+                      <select
+                        aria-label="Caption category"
+                        value={caption.category ?? ''}
+                        onClick={(event) => event.stopPropagation()}
+                        onChange={(event) => handleCategoryChange(caption.id, event.target.value)}
+                        className="mt-3 w-full rounded border border-gray-300 bg-white px-2 py-1.5
+                          text-xs text-gray-900 focus-visible:outline-none focus-visible:ring-2
+                          focus-visible:ring-primary dark:border-white/15 dark:bg-[#171717]
+                          dark:text-white"
+                      >
+                        <option value="">Uncategorized</option>
+                        {categories.map((value) => (
+                          <option key={value} value={value}>
+                            {value}
+                          </option>
+                        ))}
+                      </select>
+                    )}
                   </div>
 
                   {/* Main image */}
@@ -768,6 +776,11 @@ export default function PopularCaptionsPageClient({
       )}
 
       {/* Load more */}
+      {isLoading && (
+        <p className="text-center text-sm text-muted-foreground" role="status">
+          Updating captions…
+        </p>
+      )}
       {hasMore && (
         <div className="flex justify-center mt-8">
           <button

@@ -34,10 +34,9 @@ export default async function PopularCaptionsPage({
   allTimeHref,
 }: PopularCaptionsPageProps) {
   const captions = (await fetchPopularCaptionsAction(100, {
-    sort: 'liked',
+    sort: 'trending',
     period: initialFilter === 'past30' ? 'month' : initialFilter,
     type: 'all',
-    category: 'all',
     search: '',
   } as FeedFilters)) as PopularCaption[]
   const auth = await checkAuthStatusAction()
