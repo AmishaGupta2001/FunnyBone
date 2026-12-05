@@ -14,10 +14,12 @@ export function LoginPromptModal({
   open,
   onOpenChange,
   onProceed,
+  action = "save",
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onProceed: () => void;
+  action?: "save" | "vote";
 }) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -25,7 +27,8 @@ export function LoginPromptModal({
         <DialogHeader>
           <DialogTitle className="text-primary">Login required</DialogTitle>
           <DialogDescription>
-            Please log in to save captions. You will be redirected to the login page.
+            Please log in to {action === "vote" ? "vote on" : "save"} captions. You will
+            be redirected to the login page.
           </DialogDescription>
         </DialogHeader>
 

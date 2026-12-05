@@ -117,6 +117,7 @@ export default function PopularCaptionsPageClient({
   const [isAuthenticated, setIsAuthenticated] = useState<boolean>(initialIsAuthenticated)
   const [currentUserId, setCurrentUserId] = useState<string | null>(null)
   const [showLoginPrompt, setShowLoginPrompt] = useState(false)
+  const [loginPromptAction, setLoginPromptAction] = useState<"save" | "vote">("save")
   const [savedCaptions, setSavedCaptions] = useState<string[]>([])
   const isFirstLoad = useRef(true)
 
@@ -239,6 +240,7 @@ export default function PopularCaptionsPageClient({
 
   const handleVote = async (captionId: string, voteValue: 1 | -1) => {
     if (!isAuthenticated) {
+      setLoginPromptAction("vote")
       setShowLoginPrompt(true)
       return
     }
@@ -311,6 +313,7 @@ export default function PopularCaptionsPageClient({
 
   const handleSlideSave = async (captionId: string) => {
     if (!isAuthenticated) {
+      setLoginPromptAction("save")
       setShowLoginPrompt(true)
       return
     }
@@ -815,6 +818,7 @@ export default function PopularCaptionsPageClient({
       <LoginPromptModal
         open={showLoginPrompt}
         onOpenChange={setShowLoginPrompt}
+        action={loginPromptAction}
         onProceed={() => {
           setShowLoginPrompt(false)
           router.push('/login')
