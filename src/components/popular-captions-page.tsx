@@ -33,13 +33,16 @@ export default async function PopularCaptionsPage({
   pastYearHref,
   allTimeHref,
 }: PopularCaptionsPageProps) {
-  const captions = (await fetchPopularCaptionsAction(200, {
-    sort: 'trending',
-    period: initialFilter === 'past30' ? 'month' : initialFilter,
-    type: 'all',
-    search: '',
-  } as FeedFilters)) as PopularCaption[]
-  const auth = await checkAuthStatusAction()
+  // Captions and the auth check don't depend on each other, so run them together.
+  const [captions, auth] = await Promise.all([
+    fetchPopularCaptionsAction(200, {
+      sort: 'trending',
+      period: initialFilter === 'past30' ? 'month' : initialFilter,
+      type: 'all',
+      search: '',
+    } as FeedFilters) as Promise<PopularCaption[]>,
+    checkAuthStatusAction(),
+  ])
   const isAuthenticated = auth.isAuthenticated && !auth.isAnonymous
 
   let initialUserVotes: Record<string, 1 | -1 | null> = {}
