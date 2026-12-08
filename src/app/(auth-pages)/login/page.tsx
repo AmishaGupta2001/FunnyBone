@@ -10,9 +10,13 @@ import {
 import { ArrowRight } from "lucide-react";
 
 export default async function Signin(props: {
-  searchParams: Promise<Message>;
+  searchParams: Promise<Message & { redirect_to?: string }>;
 }) {
   const searchParams = await props.searchParams;
+  const requestedRedirect = searchParams.redirect_to;
+  const redirectTo = requestedRedirect?.startsWith("/") && !requestedRedirect.startsWith("//")
+    ? requestedRedirect
+    : "/";
   const hasFeedback =
     "message" in searchParams ||
     "error" in searchParams ||
@@ -34,7 +38,7 @@ export default async function Signin(props: {
           )}
           {/* Login Options Group */}
           <div className="space-y-4">
-            <AuthForm />
+            <AuthForm redirectTo={redirectTo} />
 
             <div className="relative">
               <div className="absolute inset-0 flex items-center">
@@ -50,7 +54,7 @@ export default async function Signin(props: {
             <div className="text-center text-sm text-muted-foreground">
               <Link
                 className="inline-flex items-center gap-1 hover:text-primary transition-colors"
-                href="/login-with-email"
+                href={`/login-with-email?redirect_to=${encodeURIComponent(redirectTo)}`}
               >
                 <span>Continue with Email</span>
                 <ArrowRight className="w-3 h-3" />

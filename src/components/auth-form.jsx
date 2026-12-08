@@ -4,10 +4,11 @@ import { signInWithGoogleAction } from '@/app/actions/auth'
 import { SubmitButton } from '@/components/submit-button'
 import Image from 'next/image'
 
-const AuthForm = ({ variant = 'login' }) => {
+const AuthForm = ({ variant = 'login', redirectTo = '/' }) => {
   return (
     <div>
       <form action={signInWithGoogleAction}>
+        <input type="hidden" name="redirect_to" value={redirectTo} />
         <SubmitButton
           className="w-full flex items-center justify-center gap-1"
           pendingText={

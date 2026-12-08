@@ -7,6 +7,7 @@ import { updateCaptionPublicAction } from '@/app/actions/captions'
 import { useToast } from '@/hooks/use-toast'
 import { useState, useEffect } from 'react'
 import { BrandImage } from '@/components/brand-image'
+import { PostDiscoveryActions } from '@/components/ui/post-discovery-actions'
 
 export function CaptionViewV2({
   id,
@@ -26,6 +27,7 @@ export function CaptionViewV2({
   imageClassName,
   tone = 'auto',
   containerClassName,
+  autoOpenComments = false,
 }: {
   id: string
   imageUrl: string
@@ -44,6 +46,7 @@ export function CaptionViewV2({
   imageClassName?: string
   tone?: 'dark' | 'auto'
   containerClassName?: string
+  autoOpenComments?: boolean
 }) {
   const [isPublic, setIsPublic] = useState(initialIsPublic)
   const [isPosting, setIsPosting] = useState(false)
@@ -289,6 +292,14 @@ export function CaptionViewV2({
             )}
           </div>
         </div>
+
+        <PostDiscoveryActions
+          captionId={id}
+          imageUrl={imageUrl}
+          content={content}
+          className="mt-3 justify-center"
+          autoOpenComments={autoOpenComments}
+        />
       </div>
     </div>
   )

@@ -8,9 +8,13 @@ import { Label } from "@/components/ui/label";
 import { PasswordInput } from "@/components/ui/password-input";
 
 export default async function LoginWithEmail(props: {
-  searchParams: Promise<Message>;
+  searchParams: Promise<Message & { redirect_to?: string }>;
 }) {
   const searchParams = await props.searchParams;
+  const requestedRedirect = searchParams.redirect_to;
+  const redirectTo = requestedRedirect?.startsWith("/") && !requestedRedirect.startsWith("//")
+    ? requestedRedirect
+    : "/";
   if ("message" in searchParams) {
     return (
       <div className="w-full flex-1 flex items-center h-screen
@@ -29,6 +33,7 @@ export default async function LoginWithEmail(props: {
         </CardHeader>
         <CardContent>
           <form className="flex flex-col gap-6">
+            <input type="hidden" name="redirect_to" value={redirectTo} />
             <div className="grid gap-2">
               <Label htmlFor="email">Email</Label>
               <Input name="email" placeholder="you@example.com" required />

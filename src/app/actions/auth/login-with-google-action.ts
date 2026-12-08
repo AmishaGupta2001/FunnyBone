@@ -5,12 +5,16 @@ import { redirect } from "next/navigation";
 
 import { createClient } from "@/utils/supabase/server";
 
-export const signInWithGoogleAction = async () => {
+export const signInWithGoogleAction = async (formData: FormData) => {
   const supabase = await createClient();
   const origin = (await headers()).get("origin");
+  const requestedRedirect = formData.get("redirect_to")?.toString();
+  const redirectTo = requestedRedirect?.startsWith("/") && !requestedRedirect.startsWith("//")
+    ? requestedRedirect
+    : "/";
 
   // Explicitly set the redirect URL to the auth callback endpoint
-  const redirectUrl = `${origin}/auth/callback`;
+  const redirectUrl = `${origin}/auth/callback?redirect_to=${encodeURIComponent(redirectTo)}`;
 
   const { error, data } = await supabase.auth.signInWithOAuth({
     provider: "google",

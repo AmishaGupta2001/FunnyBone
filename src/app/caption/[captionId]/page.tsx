@@ -14,9 +14,11 @@ const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'https://www.crackd.ai'
 
 interface CaptionPageProps {
   params: Promise<{ captionId: string }>
+  searchParams: Promise<{ comments?: string | string[] }>
 }
 
-export default function CaptionPage({ params }: CaptionPageProps) {
+export default function CaptionPage({ params, searchParams }: CaptionPageProps) {
+  const [autoOpenComments, setAutoOpenComments] = useState(false)
   const [captionId, setCaptionId] = useState<string | null>(null)
   const [captionData, setCaptionData] = useState<{
     id: string
@@ -42,6 +44,10 @@ export default function CaptionPage({ params }: CaptionPageProps) {
     }
     resolveParams()
   }, [params])
+
+  useEffect(() => {
+    searchParams.then((values) => setAutoOpenComments(values.comments === '1'))
+  }, [searchParams])
 
   useEffect(() => {
     async function fetchData() {
@@ -104,7 +110,8 @@ export default function CaptionPage({ params }: CaptionPageProps) {
   }
 
   return (
-    <div className="min-h-screen bg-background text-foreground flex items-start justify-center px-4 pb-8 pt-2">
+    <div className="min-h-screen flex items-start justify-center bg-background px-4
+      pt-2 pb-8 text-foreground">
       <CaptionViewV2
         id={captionData.id}
         imageUrl={captionData.image_url}
@@ -114,6 +121,7 @@ export default function CaptionPage({ params }: CaptionPageProps) {
         shareUrl={`${baseUrl}/caption/${captionData.id}`}
         isPublic={captionData.is_public}
         isOwner={captionData.is_owner}
+        autoOpenComments={autoOpenComments}
         tone="auto"
         imageClassName="h-[50vh] w-auto max-w-full object-contain"
         containerClassName="w-full flex items-center justify-center mb-8 mt-0"

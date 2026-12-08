@@ -369,6 +369,45 @@ export type Database = {
           },
         ]
       }
+      caption_comments: {
+        Row: {
+          id: string
+          caption_id: string
+          profile_id: string
+          content: string
+          created_datetime_utc: string
+        }
+        Insert: {
+          id?: string
+          caption_id: string
+          profile_id: string
+          content: string
+          created_datetime_utc?: string
+        }
+        Update: {
+          id?: string
+          caption_id?: string
+          profile_id?: string
+          content?: string
+          created_datetime_utc?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "caption_comments_caption_id_fkey"
+            columns: ["caption_id"]
+            isOneToOne: false
+            referencedRelation: "captions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "caption_comments_profile_id_fkey"
+            columns: ["profile_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       captions: {
         Row: {
           caption_request_id: number | null
@@ -3316,6 +3355,18 @@ export type Database = {
       }
     }
     Functions: {
+      fetch_caption_comments: {
+        Args: { target_caption_id: string; page_size?: number; page_offset?: number }
+        Returns: {
+          id: string
+          caption_id: string
+          profile_id: string
+          first_name: string | null
+          last_name: string | null
+          content: string
+          created_datetime_utc: string
+        }[]
+      }
       api_humor_flavor_stats_payload: { Args: never; Returns: Json }
       can_access_caption:
         | {

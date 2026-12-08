@@ -190,7 +190,10 @@ export const GET = async (request: Request) => {
     }
 
     // Check if there's a specific redirect path
-    const redirectTo = requestUrl.searchParams.get("redirect_to")?.toString();
+    const requestedRedirect = requestUrl.searchParams.get("redirect_to")?.toString();
+    const redirectTo = requestedRedirect?.startsWith("/") && !requestedRedirect.startsWith("//")
+      ? requestedRedirect
+      : null;
 
     if (redirectTo) {
       return NextResponse.redirect(`${origin}${redirectTo}`);

@@ -28,6 +28,7 @@ import { BrandImage } from "@/components/brand-image";
 import { CaptionModal } from "@/components/ui/caption-modal";
 import { BookmarkButton } from "@/components/ui/bookmark-button";
 import { Top100CaptionImage } from "@/components/top-100-caption-image";
+import { PostDiscoveryActions } from "@/components/ui/post-discovery-actions";
 
 // functions to load in our pregenrated thumbnails
 const THUMBNAIL_SIZES = [320, 480, 640, 750, 828, 1080, 1200, 1920, 2048, 3840] as const;
@@ -580,6 +581,8 @@ export default function PopularCaptionsPage() {
                         />
                       </div>
                     </div>
+                    <PostDiscoveryActions captionId={caption.id} imageUrl={caption.image_url}
+                      content={caption.content} compact className="mt-2 justify-between" />
                   </div>
                 </div>
               </div>

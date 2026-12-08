@@ -9,6 +9,7 @@ import { Bookmark } from 'lucide-react'
 import ShareModal from '@/components/share-modal'
 import { FavoritesGridSkeleton } from '@/components/ui/image-grid-skeleton'
 import { CaptionModal } from '@/components/ui/caption-modal'
+import { PostDiscoveryActions } from '@/components/ui/post-discovery-actions'
 import { BookmarkButton } from '@/components/ui/bookmark-button'
 import { buildCaptionShareUrl } from '@/utils/site-url'
 import { BrandImage } from '@/components/brand-image'
@@ -351,6 +352,8 @@ export default function SavedCaptionsPage() {
                             <ShareModal shareUrl={shareUrl} />
                           </div>
                         </div>
+                        <PostDiscoveryActions captionId={caption.id} imageUrl={caption.image_url}
+                          content={caption.content} compact className="mt-2 justify-between" />
                       </div>
                     </div>
                   </div>

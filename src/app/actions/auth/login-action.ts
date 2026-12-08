@@ -5,6 +5,10 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/utils/supabase/server";
 import { encodedRedirect } from "@/utils/utils";
 export const signInAction = async (formData: FormData) => {
+  const requestedRedirect = formData.get("redirect_to")?.toString();
+  const redirectTo = requestedRedirect?.startsWith("/") && !requestedRedirect.startsWith("//")
+    ? requestedRedirect
+    : "/";
   const email = formData.get("email") as string;
   const password = formData.get("password") as string;
   const supabase = await createClient();
@@ -101,5 +105,5 @@ export const signInAction = async (formData: FormData) => {
     }
   }
 
-  return redirect("/");
+  return redirect(redirectTo);
 };

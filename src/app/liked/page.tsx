@@ -10,6 +10,7 @@ import { Heart } from 'lucide-react'
 import ShareModal from '@/components/share-modal'
 import { FavoritesGridSkeleton } from '@/components/ui/image-grid-skeleton'
 import { CaptionModal } from '@/components/ui/caption-modal'
+import { PostDiscoveryActions } from '@/components/ui/post-discovery-actions'
 import { buildCaptionShareUrl } from '@/utils/site-url'
 import { BrandImage } from '@/components/brand-image'
 import { Input } from '@/components/ui/input'
@@ -343,6 +344,8 @@ export default function LikedCaptionsPage() {
                             <ShareModal shareUrl={shareUrl} />
                           </div>
                         </div>
+                        <PostDiscoveryActions captionId={caption.id} imageUrl={caption.image_url}
+                          content={caption.content} compact className="mt-2 justify-between" />
                       </div>
                     </div>
                   </div>

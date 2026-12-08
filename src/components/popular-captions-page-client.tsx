@@ -30,6 +30,7 @@ import { BookmarkButton } from '@/components/ui/bookmark-button'
 import { Top100CaptionImage } from '@/components/top-100-caption-image'
 import { updateCaptionCategoryAction } from '@/app/actions/captions/update-caption-category-action'
 import { WebsiteTour } from '@/components/website-tour'
+import { PostDiscoveryActions } from '@/components/ui/post-discovery-actions'
 
 // Functions to load our pregenerated thumbnails
 const THUMBNAIL_SIZES = [320, 480, 640, 750, 828, 1080, 1200, 1920, 2048, 3840] as const
@@ -806,6 +807,8 @@ export default function PopularCaptionsPageClient({
                           <ShareModal shareUrl={shareUrl} buttonClassName="text-foreground" />
                         </div>
                       </div>
+                      <PostDiscoveryActions captionId={caption.id} imageUrl={caption.image_url}
+                        content={caption.content} compact className="mt-2 justify-between" />
                       {!isAuthenticated && (
                         <Link
                           href="/sign-up"
