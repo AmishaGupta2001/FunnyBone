@@ -33,7 +33,7 @@ export default async function PopularCaptionsPage({
   pastYearHref,
   allTimeHref,
 }: PopularCaptionsPageProps) {
-  const captions = (await fetchPopularCaptionsAction(null, {
+  const captions = (await fetchPopularCaptionsAction(200, {
     sort: 'trending',
     period: initialFilter === 'past30' ? 'month' : initialFilter,
     type: 'all',

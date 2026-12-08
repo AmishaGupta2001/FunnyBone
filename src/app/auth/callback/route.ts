@@ -16,8 +16,12 @@ export const GET = async (request: Request) => {
 
   let origin;
   if (process.env.NODE_ENV === "development") {
-    // Keep the local hostname and port used for sign-in, even with a configured base URL.
-    origin = requestUrl.origin;
+    // Behind the Codespaces proxy, use the public forwarded host.
+    const forwardedHost = request.headers.get("x-forwarded-host");
+    const forwardedProto = request.headers.get("x-forwarded-proto") ?? "https";
+    origin = forwardedHost
+      ? `${forwardedProto}://${forwardedHost}`
+      : requestUrl.origin;
   } else if (process.env.NEXT_PUBLIC_BASE_URL) {
     // Use NEXT_PUBLIC_BASE_URL if available (preferred method)
     origin = process.env.NEXT_PUBLIC_BASE_URL;

@@ -2,11 +2,12 @@
 
 import { createClient } from "@/utils/supabase/server";
 
+// 100 UUIDs is about 3.7 KB of URL, well under the ~16 KB header limit.
+const CHUNK_SIZE = 100;
+
 /**
  * Fetch the user's votes for multiple captions
- * @param captionIds - Array of caption IDs to check votes for
- * @returns Map of captionId to latest vote_value
- * (1 for upvote, -1 for downvote, or null if no vote)
+ * @returns Map of captionId to latest vote_value (1, -1, or null for no vote)
  */
 export const fetchUserCaptionVotesAction = async (
   captionIds: string[]
@@ -20,42 +21,41 @@ export const fetchUserCaptionVotesAction = async (
     return {};
   }
 
-  // Create a map of captionId to vote_value
   const votesMap: Record<string, 1 | -1 | null> = {};
-
-  // Initialize all captions with null (no vote)
   captionIds.forEach((id) => {
     votesMap[id] = null;
   });
 
-  // Keep each request small enough for large feeds with thousands of captions.
-  const pageSize = 500;
-  for (let start = 0; start < captionIds.length; start += pageSize) {
-    const { data, error } = await supabase
-      .from("caption_votes")
-      .select("caption_id, vote_value, created_datetime_utc")
-      .eq("profile_id", user.id)
-      .in("caption_id", captionIds.slice(start, start + pageSize))
-      .order("created_datetime_utc", { ascending: false });
+  const chunks: string[][] = [];
+  for (let start = 0; start < captionIds.length; start += CHUNK_SIZE) {
+    chunks.push(captionIds.slice(start, start + CHUNK_SIZE));
+  }
 
+  // Run the chunks in parallel instead of one after another.
+  const results = await Promise.all(
+    chunks.map((ids) =>
+      supabase
+        .from("caption_votes")
+        .select("caption_id, vote_value, created_datetime_utc")
+        .eq("profile_id", user.id)
+        .in("caption_id", ids)
+        .order("created_datetime_utc", { ascending: false })
+    )
+  );
+
+  for (const { data, error } of results) {
     if (error) {
       console.error("Error fetching user votes:", error);
       return {};
     }
 
     data?.forEach((vote) => {
-      if (!vote.caption_id) {
+      if (!vote.caption_id || votesMap[vote.caption_id] !== null) {
         return;
       }
-      if (votesMap[vote.caption_id] !== null) {
-        return;
-      }
-      if (vote.vote_value !== null && vote.vote_value !== undefined) {
-        // Ensure vote_value is properly cast (smallint can be 1 or -1)
-        const voteValue = Number(vote.vote_value);
-        if (voteValue === 1 || voteValue === -1) {
-          votesMap[vote.caption_id] = voteValue as 1 | -1;
-        }
+      const voteValue = Number(vote.vote_value);
+      if (voteValue === 1 || voteValue === -1) {
+        votesMap[vote.caption_id] = voteValue as 1 | -1;
       }
     });
   }

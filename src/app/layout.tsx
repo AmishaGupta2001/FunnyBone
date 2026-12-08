@@ -11,7 +11,6 @@ import { ThemeAwareLogo } from "@/components/theme-aware-logo";
 import ThemeToggle from "@/components/ThemeToggle";
 import { ThemeFavicon } from "@/components/theme-favicon";
 import { CaptionGenerationProvider } from "@/components/caption-generation-provider";
-import { WelcomeDialog } from "@/components/welcome-dialog";
 
 import "./globals.css";
 
@@ -89,7 +88,6 @@ export default async function RootLayout({
           storageKey="crackd-theme"
         >
           <ThemeFavicon />
-          <WelcomeDialog isAuthenticated={Boolean(user && !user.is_anonymous)} />
           <main className="min-h-screen flex flex-col items-center">
             <div className="w-full flex flex-col gap-4">
               <nav className="w-full flex justify-center border-b border-b-foreground/10 h-24">

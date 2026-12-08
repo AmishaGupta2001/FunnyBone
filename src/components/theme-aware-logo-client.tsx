@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import { BrandImage } from '@/components/brand-image'
+import { usePathname } from 'next/navigation'
 
 const brandName = process.env.NEXT_PUBLIC_BRAND_NAME || 'Crackd.ai'
 
@@ -11,6 +12,9 @@ interface ThemeAwareLogoClientProps {
 }
 
 export function ThemeAwareLogoClient({ isAuthenticated }: ThemeAwareLogoClientProps) {
+
+  const pathname = usePathname()
+
   const [mounted, setMounted] = useState(false)
   const [isMobile, setIsMobile] = useState(false)
 
@@ -40,7 +44,16 @@ export function ThemeAwareLogoClient({ isAuthenticated }: ThemeAwareLogoClientPr
         className="relative w-[50px] h-[50px] sm:w-[85px] sm:h-[90px]
                    md:w-[105px] md:h-[105px] lg:w-[125px] lg:h-[125px]"
       >
-        <Link href="/" className="block w-full h-full">
+        <Link
+          href="/"
+          className="block w-full h-full"
+          onClick={() => {
+            if (pathname === '/') {
+              window.scrollTo({ top: 0, behavior: 'smooth' })
+              window.dispatchEvent(new Event('funnybone:reset-feed'))
+            }
+          }}
+      >
           <BrandImage variant={logoVariant} alt={brandName} className="w-full h-full" />
         </Link>
       </div>

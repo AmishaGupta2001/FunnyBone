@@ -29,7 +29,6 @@ import { CaptionModal } from '@/components/ui/caption-modal'
 import { BookmarkButton } from '@/components/ui/bookmark-button'
 import { Top100CaptionImage } from '@/components/top-100-caption-image'
 import { updateCaptionCategoryAction } from '@/app/actions/captions/update-caption-category-action'
-import { WebsiteTour } from '@/components/website-tour'
 import { PostDiscoveryActions } from '@/components/ui/post-discovery-actions'
 
 // Functions to load our pregenerated thumbnails
@@ -150,6 +149,19 @@ export default function PopularCaptionsPageClient({
     }
   }, [selectedIndex, popularCaptions.length])
 
+  useEffect(() => {
+    const resetFeed = () => {
+      setSort('trending')
+      setPeriod(initialPeriod)
+      setMediaType('all')
+      setSearch('')
+      setVisibleCount(itemsPerPage)
+      setSelectedIndex(null)
+    }
+    window.addEventListener('funnybone:reset-feed', resetFeed)
+    return () => window.removeEventListener('funnybone:reset-feed', resetFeed)
+  }, [initialPeriod, itemsPerPage])
+
   // Close the Show dropdown when the user clicks outside it.
   useEffect(() => {
     if (!isShowDropdownOpen) return
@@ -182,7 +194,7 @@ export default function PopularCaptionsPageClient({
       try {
         setIsLoading(true)
 
-        const captions = await fetchPopularCaptionsAction(null, {
+        const captions = await fetchPopularCaptionsAction(200, {
           sort,
           period,
           type: mediaType,
@@ -429,7 +441,6 @@ export default function PopularCaptionsPageClient({
 
   return (
     <>
-      <WebsiteTour />
       <div className="container mx-auto px-1 py-3 sm:px-3 sm:py-6">
         <div className="mx-auto mb-7 w-full max-w-7xl px-4">
           <div
@@ -502,12 +513,11 @@ export default function PopularCaptionsPageClient({
                     setSort(value)
                     setVisibleCount(itemsPerPage)
                   }}
-                  className={`rounded-full border px-4 py-2 text-sm font-semibold transition-all ${
-                    sort === value
+                  className={`rounded-full border px-4 py-2 text-sm font-semibold transition-all ${sort === value
                       ? 'border-primary bg-primary text-primary-foreground shadow-sm'
                       : 'border-border bg-background text-muted-foreground ' +
-                        'hover:border-primary hover:text-primary'
-                  }`}
+                      'hover:border-primary hover:text-primary'
+                    }`}
                 >
                   {label}
                 </button>
@@ -697,11 +707,10 @@ export default function PopularCaptionsPageClient({
                                   event.stopPropagation()
                                   handleVote(caption.id, 1)
                                 }}
-                                className={`cursor-pointer transition-colors ${
-                                  isUpvoted
+                                className={`cursor-pointer transition-colors ${isUpvoted
                                     ? 'text-primary'
                                     : 'text-muted-foreground hover:text-primary'
-                                }`}
+                                  }`}
                               >
                                 <ChevronUp className="w-4 h-4" />
                               </button>
@@ -727,11 +736,10 @@ export default function PopularCaptionsPageClient({
                                   event.stopPropagation()
                                   handleVote(caption.id, -1)
                                 }}
-                                className={`cursor-pointer transition-colors ${
-                                  isDownvoted
+                                className={`cursor-pointer transition-colors ${isDownvoted
                                     ? 'text-primary'
                                     : 'text-muted-foreground hover:text-primary'
-                                }`}
+                                  }`}
                               >
                                 <ChevronDown className="w-4 h-4" />
                               </button>
